@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heyvisit — Toronto loop tour</title>
+<meta name="description" content="heyvisit — a quick loop tour around the city. Pick half day or full day, follow the path, end back where you started. Toronto pilot.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👋</text></svg>">
+</head>
+<body>
+<style>
+  :root {
+    --paper: #f1f3f0;
+    --paper-2: #e7eae5;
+    --ink: #1b201d;
+    --muted: #66706a;
+    --faint: #aab2ac;
+    --card: #ffffff;
+    --line: #d8ddd7;
+    --water: #d3e1e6;
+    --park: #d9e6cf;
+    --street: #dde1db;
+    --street-2: #d0d5cf;
+    --blaze: #d6402b;      /* route + accent */
+    --blaze-ink: #ffffff;
+    --walk: #2e7a8c;       /* walk-time labels */
+    --chip: #e4e7e2;
+    --shadow: 0 1px 2px rgba(20,26,22,.08), 0 8px 24px rgba(20,26,22,.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #161a18;
+      --paper-2: #1c211e;
+      --ink: #e9ede9;
+      --muted: #98a29b;
+      --faint: #5b645e;
+      --card: #212723;
+      --line: #2d342f;
+      --water: #1b262b;
+      --park: #202a1d;
+      --street: #232925;
+      --street-2: #2b322d;
+      --blaze: #ff6a4f;
+      --blaze-ink: #1b100d;
+      --walk: #62b4c8;
+      --chip: #2a302b;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --paper: #f1f3f0; --paper-2: #e7eae5; --ink: #1b201d; --muted: #66706a; --faint: #aab2ac;
+    --card: #ffffff; --line: #d8ddd7; --water: #d3e1e6; --park: #d9e6cf; --street: #dde1db; --street-2: #d0d5cf;
+    --blaze: #d6402b; --blaze-ink: #ffffff; --walk: #2e7a8c; --chip: #e4e7e2;
+    --shadow: 0 1px 2px rgba(20,26,22,.08), 0 8px 24px rgba(20,26,22,.10);
+  }
+  :root[data-theme="dark"] {
+    --paper: #161a18; --paper-2: #1c211e; --ink: #e9ede9; --muted: #98a29b; --faint: #5b645e;
+    --card: #212723; --line: #2d342f; --water: #1b262b; --park: #202a1d; --street: #232925; --street-2: #2b322d;
+    --blaze: #ff6a4f; --blaze-ink: #1b100d; --walk: #62b4c8; --chip: #2a302b;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper-2);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .app {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 100vh;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+    padding: 4px 4px 0;
+  }
+  .wordmark {
+    font-weight: 800; font-size: 24px; letter-spacing: -0.5px;
+    font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  }
+  .wordmark em { font-style: normal; color: var(--blaze); }
+  .cities { display: flex; gap: 6px; flex-wrap: wrap; }
+  .city {
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .city.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .city.soon { opacity: .45; cursor: default; }
+  .hedwig {
+    margin-left: auto; font-size: 12px; color: var(--muted);
+    letter-spacing: .04em;
+  }
+  .hedwig b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- controls ---------- */
+  .controls {
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 18px; box-shadow: var(--shadow);
+  }
+  .control { display: flex; flex-direction: column; gap: 6px; }
+  .control-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pills { display: flex; gap: 6px; }
+  .pill {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .pill:focus-visible, .city:focus-visible, .chipbtn:focus-visible, button:focus-visible {
+    outline: 2px solid var(--walk); outline-offset: 2px;
+  }
+  .pill.active { background: var(--blaze); border-color: var(--blaze); color: var(--blaze-ink); }
+  .chipbtn {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chipbtn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .chipbtn.on { background: var(--chip); }
+  .chipbtn.on .dot { background: var(--blaze); }
+  .start-val { font-size: 14px; font-weight: 700; padding: 6px 2px; font-variant-numeric: tabular-nums; }
+  .start-val span { color: var(--muted); font-weight: 500; }
+
+  /* ---------- map + sidebar ---------- */
+  .stage { display: flex; gap: 12px; align-items: stretch; }
+  .map-wrap {
+    flex: 1; min-width: 0; position: relative;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; box-shadow: var(--shadow);
+  }
+  .map-wrap svg { display: block; width: 100%; height: auto; }
+  .map-tag {
+    position: absolute; left: 14px; top: 12px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); background: color-mix(in srgb, var(--paper) 82%, transparent);
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
+  }
+  .street-name { fill: var(--faint); font-size: 11px; letter-spacing: .08em; }
+  .hood {
+    fill: var(--faint); font-size: 11.5px; font-weight: 700;
+    letter-spacing: .22em; opacity: .8;
+  }
+  .route {
+    fill: none; stroke: var(--blaze); stroke-width: 2.5;
+    stroke-dasharray: 1 7; stroke-linecap: round; stroke-linejoin: round;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .route { animation: march 26s linear infinite; }
+    @keyframes march { to { stroke-dashoffset: -400; } }
+  }
+  .walk-label {
+    fill: var(--walk); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
+  }
+  .pin { cursor: pointer; }
+  .pin circle.body { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; }
+  .pin text { fill: var(--paper); font-size: 12px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+  .pin.sel circle.body { fill: var(--blaze); }
+  .pin.sel text { fill: var(--blaze-ink); }
+  .pin.sel circle.ring { stroke: var(--blaze); }
+  .pin circle.ring { fill: none; stroke: transparent; stroke-width: 1.5; }
+  .pin.start circle.body { fill: var(--blaze); }
+  .pin.start text { fill: var(--blaze-ink); font-size: 11px; }
+  .pin-time {
+    fill: var(--ink); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
+  }
+  .pin-name {
+    fill: var(--ink); font-size: 12px; font-weight: 600;
+    paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
+  }
+
+  /* ---------- sidebar ---------- */
+  aside {
+    width: 316px; flex: none; display: flex; flex-direction: column; gap: 12px;
+  }
+  .stop-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px; box-shadow: var(--shadow); flex: 1;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .eyebrow {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--blaze); font-variant-numeric: tabular-nums;
+  }
+  .stop-name {
+    font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    font-weight: 800; font-size: 25px; line-height: 1.12; letter-spacing: -0.4px;
+    text-wrap: balance; margin: 0;
+  }
+  .stop-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .meta-chip {
+    font-size: 11.5px; font-weight: 600; color: var(--muted);
+    background: var(--chip); border-radius: 999px; padding: 3px 10px;
+  }
+  .meta-chip.time { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .whygo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15.5px; line-height: 1.62; color: var(--ink);
+    margin: 4px 0 0; max-width: 42ch;
+  }
+  .whygo-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted); margin-top: 6px;
+  }
+  .stop-nav { display: flex; gap: 8px; margin-top: auto; padding-top: 14px; }
+  .stop-nav button {
+    flex: 1; border: 1px solid var(--line); background: transparent; color: var(--ink);
+    border-radius: 10px; padding: 9px 0; font-size: 13.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .stop-nav button.primary { background: var(--blaze); border-color: var(--blaze); color: var(--blaze-ink); }
+  .stop-nav button:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- bottom strip ---------- */
+  .loop-summary {
+    display: flex; align-items: baseline; gap: 14px; padding: 2px 6px 0; flex-wrap: wrap;
+  }
+  .loop-summary h2 {
+    font-size: 15px; font-weight: 800; margin: 0; letter-spacing: -0.2px;
+  }
+  .loop-summary .facts { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .strip {
+    display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 14px;
+    scrollbar-width: thin;
+  }
+  .stopcard {
+    flex: none; width: 178px; text-align: left;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; cursor: pointer; font-family: inherit; color: var(--ink);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .stopcard.sel { border-color: var(--blaze); box-shadow: 0 0 0 1px var(--blaze); }
+  .stopcard .n {
+    font-size: 11px; font-weight: 800; color: var(--blaze); font-variant-numeric: tabular-nums;
+    letter-spacing: .06em;
+  }
+  .stopcard .nm { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
+  .stopcard .tm { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  footer {
+    font-size: 12px; color: var(--muted); padding: 0 6px 10px;
+  }
+
+  @media (max-width: 900px) {
+    .stage { flex-direction: column; }
+    aside { width: auto; }
+  }
+</style>
+
+<div class="app">
+  <header>
+    <div class="wordmark">hey<em>visit</em></div>
+    <nav class="cities" aria-label="Cities">
+      <button class="city active">Toronto</button>
+      <button class="city">Montreal</button>
+      <button class="city">Kingston</button>
+      <button class="city">Tokyo</button>
+      <button class="city soon" disabled>New York — soon</button>
+    </nav>
+    <div class="hedwig">Curated by <b>Hedwig</b>, Queen of the Guidebook</div>
+  </header>
+
+  <div class="controls">
+    <div class="control">
+      <span class="control-label">How long have you got?</span>
+      <div class="pills" id="tripPills" role="group" aria-label="Trip length">
+        <button class="pill" data-trip="half">Half day</button>
+        <button class="pill active" data-trip="day">Full day</button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label">What are you into?</span>
+      <div class="pills" id="catChips" role="group" aria-label="Interests">
+        <button class="chipbtn on" data-cat="food"><span class="dot"></span>Food &amp; drink</button>
+        <button class="chipbtn on" data-cat="culture"><span class="dot"></span>Culture</button>
+        <button class="chipbtn on" data-cat="shopping"><span class="dot"></span>Shopping</button>
+        <button class="chipbtn on" data-cat="outdoors"><span class="dot"></span>Outdoors</button>
+      </div>
+    </div>
+    <div class="control">
+      <span class="control-label">Start</span>
+      <div class="start-val">Union Station · <span id="startTime">9:30</span> <span>am</span></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="map-wrap">
+      <span class="map-tag" id="mapTag">Toronto · the loop</span>
+      <svg id="map" viewBox="0 0 1000 620" role="img" aria-label="Stylized map of downtown Toronto with the tour loop"></svg>
+    </div>
+
+    <aside>
+      <div class="stop-card" id="stopCard">
+        <!-- filled by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <div class="loop-summary">
+    <h2 id="loopTitle">Your loop</h2>
+    <span class="facts" id="loopFacts"></span>
+  </div>
+  <div class="strip" id="strip"></div>
+
+  <footer>
+    Mockup — stylized map for the concept; production uses the Google Maps API (same access as citydrawer). Every tour is a loop: you end where you started.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATS = { food: "Food & drink", culture: "Culture", shopping: "Shopping", outdoors: "Outdoors" };
+
+  var STOPS = {
+    union: { x: 470, y: 520, name: "Union Station", hood: "Financial District", cats: [], dwell: 0,
+      whyGo: "Every heyvisit loop starts and ends under the Great Hall's arched ceiling. Stash your bag, grab a coffee at the concourse, and walk out the Front Street doors." },
+    stl: { x: 600, y: 468, name: "St. Lawrence Market", hood: "Old Town", cats: ["food"], dwell: 45,
+      whyGo: "Peameal bacon on a bun at Carousel Bakery is the single most Toronto breakfast that exists. Come hungry, leave with a wedge of cheese you didn't plan to buy." },
+    distillery: { x: 735, y: 438, name: "Distillery District", hood: "Distillery", cats: ["culture", "shopping"], dwell: 60,
+      whyGo: "Victorian industrial brick, pedestrian-only lanes, and the best patio light in the city after four. Skip the chain stores — the glassblowing studio is the keeper." },
+    sugar: { x: 665, y: 556, name: "Sugar Beach", hood: "East Bayfront", cats: ["outdoors"], dwell: 25,
+      whyGo: "Pink umbrellas on a man-made beach staring down a working port. It shouldn't work — and then you're there in the afternoon sun and it absolutely does." },
+    harbour: { x: 425, y: 572, name: "Harbourfront Centre", hood: "Harbourfront", cats: ["outdoors", "culture"], dwell: 40,
+      whyGo: "Free galleries, lake wind, and the boardwalk west of the slip is the calmest kilometre downtown. In winter, this is the rink where locals actually skate." },
+    cntower: { x: 385, y: 498, name: "CN Tower", hood: "South Core", cats: ["culture"], dwell: 75,
+      whyGo: "Yes, it's the obvious one. Go anyway — the glass floor turns adults into cautious toddlers, and on a clear day you can see the mist rising off Niagara." },
+    graffiti: { x: 330, y: 402, name: "Graffiti Alley", hood: "Queen West", cats: ["culture"], dwell: 20,
+      whyGo: "Three blocks of sanctioned, constantly repainted murals running behind Queen West. What you photograph today may be gone by your next trip — that's the point." },
+    ago: { x: 420, y: 328, name: "Art Gallery of Ontario", hood: "Grange Park", cats: ["culture"], dwell: 90,
+      whyGo: "The Gehry staircase alone is worth the ticket, and the Group of Seven rooms explain more about this country than any plaque downtown will." },
+    chinatown: { x: 360, y: 300, name: "Chinatown", hood: "Spadina Ave", cats: ["food"], dwell: 50,
+      whyGo: "Go where the lineup of students is: hand-pulled noodles on Spadina, dumplings in basements. Order the thing you can't pronounce." },
+    kensington: { x: 292, y: 268, name: "Kensington Market", hood: "Kensington", cats: ["food", "shopping"], dwell: 60,
+      whyGo: "A grid of Victorian houses turned vintage shops, fishmongers and taco counters. Catch a pedestrian Sunday — no cars — and the market is at its absolute best." },
+    bellwoods: { x: 178, y: 358, name: "Trinity Bellwoods", hood: "West Queen West", cats: ["outdoors"], dwell: 40,
+      whyGo: "The park where the whole west side shows up on the first warm day. Coffee at the gates, find the white squirrel, watch Toronto be itself for an hour." },
+    queenwest: { x: 248, y: 400, name: "Queen West Strip", hood: "West Queen West", cats: ["shopping"], dwell: 45,
+      whyGo: "Bathurst to Gladstone is the shopping answer: local labels, record shops, and the city's best people-watching per metre of sidewalk." }
+  };
+
+  var TRIPS = {
+    half: { label: "Half-day loop", route: ["union", "stl", "distillery", "sugar", "harbour"] },
+    day:  { label: "Full-day loop", route: ["union", "stl", "distillery", "sugar", "harbour", "cntower", "graffiti", "ago", "chinatown", "kensington"] }
+  };
+
+  var state = { trip: "day", cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: "stl" };
+
+  var svg = document.getElementById("map");
+  var NS = "http://www.w3.org/2000/svg";
+
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(n);
+    return n;
+  }
+
+  /* ---------- static map background ---------- */
+  function drawBase() {
+    el("rect", { x: 0, y: 0, width: 1000, height: 620, fill: "var(--paper)" });
+
+    // streets — loose downtown grid
+    var vx = [120, 200, 292, 360, 420, 480, 540, 610, 690, 770, 850, 930];
+    vx.forEach(function (x) {
+      el("line", { x1: x, y1: 30, x2: x + 8, y2: 590, stroke: "var(--street)", "stroke-width": x === 360 || x === 540 ? 5 : 2.5 });
+    });
+    var hy = [80, 140, 205, 268, 330, 400, 468, 520];
+    hy.forEach(function (y) {
+      el("line", { x1: 40, y1: y, x2: 960, y2: y - 6, stroke: "var(--street)", "stroke-width": y === 400 || y === 520 ? 5 : 2.5 });
+    });
+    // one diagonal
+    el("line", { x1: 690, y1: 330, x2: 850, y2: 190, stroke: "var(--street-2)", "stroke-width": 3 });
+
+    // parks
+    el("rect", { x: 148, y: 318, width: 88, height: 88, rx: 14, fill: "var(--park)" });
+    el("rect", { x: 398, y: 300, width: 52, height: 56, rx: 10, fill: "var(--park)" });
+    el("rect", { x: 700, y: 100, width: 110, height: 66, rx: 12, fill: "var(--park)" });
+
+    // lake
+    el("path", { d: "M0,606 C180,588 320,600 470,596 C640,592 800,604 1000,592 L1000,620 L0,620 Z", fill: "var(--water)" });
+    el("path", { d: "M540,612 C620,604 700,606 780,610 L780,620 L540,620 Z", fill: "var(--park)", opacity: "0.7" });
+
+    // street names
+    var sn = el("text", { x: 700, y: 394, class: "street-name" }); sn.textContent = "QUEEN ST E";
+    var sn2 = el("text", { x: 120, y: 514, class: "street-name" }); sn2.textContent = "FRONT ST W";
+    var sn3 = el("text", { x: 366, y: 120, class: "street-name", transform: "rotate(90 366 120)" }); sn3.textContent = "SPADINA AVE";
+    var sn4 = el("text", { x: 546, y: 150, class: "street-name", transform: "rotate(90 546 150)" }); sn4.textContent = "YONGE ST";
+
+    // neighbourhood labels
+    [["OLD TOWN", 596, 430], ["HARBOURFRONT", 300, 596], ["KENSINGTON", 236, 238], ["GRANGE PARK", 470, 268], ["THE ISLANDS", 620, 610]].forEach(function (h) {
+      var t = el("text", { x: h[1], y: h[2], class: "hood" });
+      t.textContent = h[0];
+    });
+  }
+
+  /* ---------- dynamic layer ---------- */
+  var dyn = null;
+
+  function dist(a, b) {
+    var dx = STOPS[a].x - STOPS[b].x, dy = STOPS[a].y - STOPS[b].y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function walkMin(a, b) { return Math.max(4, Math.round(dist(a, b) / 11)); }
+
+  function fmt(min) {
+    var h = Math.floor(min / 60) % 24, m = min % 60;
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return h12 + ":" + (m < 10 ? "0" + m : m);
+  }
+  function ampm(min) { return (Math.floor(min / 60) % 24) < 12 ? "am" : "pm"; }
+
+  function activeRoute() {
+    var ids = TRIPS[state.trip].route;
+    return ids.filter(function (id) {
+      var s = STOPS[id];
+      if (!s.cats.length) return true; // union
+      return s.cats.some(function (c) { return state.cats[c]; });
+    });
+  }
+
+  function computeTimes(route) {
+    var start = 9 * 60 + 30;
+    var t = start, times = {};
+    for (var i = 0; i < route.length; i++) {
+      if (i > 0) t += walkMin(route[i - 1], route[i]);
+      times[route[i]] = t;
+      t += STOPS[route[i]].dwell;
+    }
+    var back = route.length > 1 ? walkMin(route[route.length - 1], route[0]) : 0;
+    return { times: times, end: t + back, start: start };
+  }
+
+  function render() {
+    var route = activeRoute();
+    if (route.indexOf(state.sel) < 0) state.sel = route[1] || route[0];
+    var tt = computeTimes(route);
+
+    if (dyn) dyn.remove();
+    dyn = el("g", {});
+
+    // route path (closed loop)
+    if (route.length > 1) {
+      var d = route.map(function (id, i) {
+        return (i === 0 ? "M" : "L") + STOPS[id].x + "," + STOPS[id].y;
+      }).join(" ") + " Z";
+      el("path", { d: d, class: "route" }, dyn);
+
+      // walk labels per segment (incl. return leg)
+      for (var i = 0; i < route.length; i++) {
+        var a = route[i], b = route[(i + 1) % route.length];
+        var mx = (STOPS[a].x + STOPS[b].x) / 2, my = (STOPS[a].y + STOPS[b].y) / 2;
+        var lbl = el("text", { x: mx + 8, y: my - 8, class: "walk-label" }, dyn);
+        lbl.textContent = walkMin(a, b) + " min";
+      }
+    }
+
+    // pins
+    route.forEach(function (id, i) {
+      var s = STOPS[id];
+      var g = el("g", { class: "pin" + (id === "union" ? " start" : "") + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
+      g.setAttribute("aria-label", s.name);
+      el("circle", { class: "ring", cx: s.x, cy: s.y, r: 17 }, g);
+      el("circle", { class: "body", cx: s.x, cy: s.y, r: 12 }, g);
+      var t = el("text", { x: s.x, y: s.y + 4.5 }, g);
+      t.textContent = id === "union" ? "★" : String(i);
+      var nm = el("text", { x: s.x + 18, y: s.y - 8, class: "pin-name" }, dyn);
+      nm.textContent = s.name;
+      var pt = el("text", { x: s.x + 18, y: s.y + 7, class: "pin-time" }, dyn);
+      pt.textContent = fmt(tt.times[id]);
+      function pick() { state.sel = id; render(); }
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+
+    renderSidebar(route, tt);
+    renderStrip(route, tt);
+    renderSummary(route, tt);
+  }
+
+  function renderSidebar(route, tt) {
+    var s = STOPS[state.sel];
+    var i = route.indexOf(state.sel);
+    var card = document.getElementById("stopCard");
+    var chips = s.cats.map(function (c) { return '<span class="meta-chip">' + CATS[c] + "</span>"; }).join("");
+    var dwell = s.dwell ? '<span class="meta-chip time">give it ' + (s.dwell >= 60 ? (s.dwell / 60) + "h" : s.dwell + " min") + "</span>" : "";
+    card.innerHTML =
+      '<div class="eyebrow">' + (state.sel === "union" ? "Start &amp; finish" : "Stop " + i) + " · arrive " + fmt(tt.times[state.sel]) + " " + ampm(tt.times[state.sel]) + "</div>" +
+      '<h1 class="stop-name">' + s.name + "</h1>" +
+      '<div class="stop-meta"><span class="meta-chip">' + s.hood + "</span>" + chips + dwell + "</div>" +
+      '<div class="whygo-label">Why go</div>' +
+      '<p class="whygo">' + s.whyGo + "</p>" +
+      '<div class="stop-nav">' +
+      '<button id="prevBtn"' + (i <= 0 ? " disabled" : "") + ">&larr; Previous</button>" +
+      '<button id="nextBtn" class="primary"' + (i >= route.length - 1 ? " disabled" : "") + ">Next stop &rarr;</button>" +
+      "</div>";
+    var prev = document.getElementById("prevBtn"), next = document.getElementById("nextBtn");
+    if (prev) prev.addEventListener("click", function () { if (i > 0) { state.sel = route[i - 1]; render(); } });
+    if (next) next.addEventListener("click", function () { if (i < route.length - 1) { state.sel = route[i + 1]; render(); } });
+  }
+
+  function renderStrip(route, tt) {
+    var strip = document.getElementById("strip");
+    strip.innerHTML = "";
+    route.forEach(function (id, i) {
+      var s = STOPS[id];
+      var b = document.createElement("button");
+      b.className = "stopcard" + (id === state.sel ? " sel" : "");
+      b.innerHTML =
+        '<span class="n">' + (id === "union" ? "START" : "STOP " + i) + "</span>" +
+        '<span class="nm">' + s.name + "</span>" +
+        '<span class="tm">' + fmt(tt.times[id]) + " " + ampm(tt.times[id]) + (s.dwell ? " · " + s.dwell + " min" : "") + "</span>";
+      b.addEventListener("click", function () { state.sel = id; render(); });
+      strip.appendChild(b);
+      if (id === state.sel) requestAnimationFrame(function () { b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+    });
+  }
+
+  function renderSummary(route, tt) {
+    var km = 0;
+    for (var i = 0; i < route.length; i++) km += dist(route[i], route[(i + 1) % route.length]);
+    km = Math.round(km * 0.008 * 10) / 10;
+    var stops = route.length - 1;
+    var durMin = tt.end - tt.start;
+    var dur = Math.floor(durMin / 60) + "h" + (durMin % 60 ? " " + (durMin % 60) + "m" : "");
+    document.getElementById("loopTitle").textContent = TRIPS[state.trip].label;
+    document.getElementById("loopFacts").textContent =
+      stops + " stops · ~" + km + " km on foot · " + dur + " door to door · ends back at Union";
+    document.getElementById("startTime").textContent = fmt(tt.start);
+  }
+
+  /* ---------- controls wiring ---------- */
+  document.getElementById("tripPills").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-trip]");
+    if (!b) return;
+    state.trip = b.dataset.trip;
+    this.querySelectorAll(".pill").forEach(function (p) { p.classList.toggle("active", p === b); });
+    render();
+  });
+  document.getElementById("catChips").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]");
+    if (!b) return;
+    state.cats[b.dataset.cat] = !state.cats[b.dataset.cat];
+    b.classList.toggle("on", state.cats[b.dataset.cat]);
+    render();
+  });
+
+  drawBase();
+  render();
+})();
+</script>
+
+</body>
+</html>
