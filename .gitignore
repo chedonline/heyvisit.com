@@ -1,0 +1,20 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Dropbox
+.dropbox
+.dropbox.attr
+
+# Dependencies and builds
+node_modules/
+dist/
+
+# Secrets: never commit these
+.env
+.env.*
+*.key
+*.pem
+token.json
