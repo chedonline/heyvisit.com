@@ -615,6 +615,7 @@
     var b = e.target.closest("[data-trip]");
     if (!b) return;
     state.trip = b.dataset.trip;
+    limitStarts();
     this.querySelectorAll(".pill").forEach(function (p) { p.classList.toggle("active", p === b); p.setAttribute("aria-pressed", p === b); });
     render();
   });
@@ -627,11 +628,25 @@
     render();
   });
 
-  document.getElementById("startAt").addEventListener("change", function () {
+  // From 11:00 the full day reaches Harbourfront Centre too late: its building closes at 7 pm.
+  var startAt = document.getElementById("startAt");
+  var lateStart = startAt.querySelector('option[value="660"]');
+  function limitStarts() {
+    if (state.trip === "half") {
+      startAt.appendChild(lateStart);
+    } else {
+      if (startAt.value === lateStart.value) startAt.value = "630";
+      lateStart.remove();
+    }
+    state.start = Number(startAt.value);
+  }
+
+  startAt.addEventListener("change", function () {
     state.start = Number(this.value);
     render();
   });
 
+  limitStarts();
   drawBase();
   render();
 })();
