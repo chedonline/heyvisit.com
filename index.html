@@ -5,307 +5,181 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toronto on foot: a half-day or full-day walking loop | heyvisit</title>
 <meta name="description" content="A walking loop through Toronto that starts and ends at Union Station. Pick half a day or a full day and get every stop in order, with addresses, opening hours, real walking times and directions.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👋</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2272%22 rx=%2212%22 fill=%22white%22 stroke=%22%230b3fa8%22 stroke-width=%228%22/><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2222%22 fill=%22%230b3fa8%22/><path d=%22M38 42v36M38 62q0-9 11-9t11 9v16%22 fill=%22none%22 stroke=%22%230b3fa8%22 stroke-width=%2210%22/></svg>">
+<link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <style>
+  @font-face { font-family: Fraunces; font-weight: 400 700; font-display: swap; src: url(fonts/fraunces-latin.woff2) format("woff2"); }
+  @font-face { font-family: Overpass; font-weight: 600 900; font-display: swap; src: url(fonts/overpass-latin.woff2) format("woff2"); }
   :root {
-    --paper: #f1f3f0;
-    --paper-2: #e7eae5;
-    --ink: #1b201d;
-    --muted: #66706a;
-    --faint: #aab2ac;
-    --card: #ffffff;
-    --line: #d8ddd7;
-    --water: #d3e1e6;
-    --park: #d9e6cf;
-    --street: #dde1db;
-    --street-2: #d0d5cf;
-    --blaze: #d6402b;      /* route + accent */
-    --blaze-ink: #ffffff;
-    --walk: #2e7a8c;       /* walk-time labels */
-    --chip: #e4e7e2;
-    --shadow: 0 1px 2px rgba(20,26,22,.08), 0 8px 24px rgba(20,26,22,.10);
+    color-scheme: light;
+    --sky: #dfe9ee;        /* the paragraph's page */
+    --ink: #12303f;
+    --thread: #ef5b2b;     /* underlines */
+    --sun: #ffc52e;        /* behind the signs */
+    --sign: #0b3fa8;       /* Toronto street-sign blue */
+    --post: #26303c;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #161a18;
-      --paper-2: #1c211e;
-      --ink: #e9ede9;
-      --muted: #98a29b;
-      --faint: #5b645e;
-      --card: #212723;
-      --line: #2d342f;
-      --water: #1b262b;
-      --park: #202a1d;
-      --street: #232925;
-      --street-2: #2b322d;
-      --blaze: #ff6a4f;
-      --blaze-ink: #1b100d;
-      --walk: #62b4c8;
-      --chip: #2a302b;
-      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--sun); color: var(--ink); font-family: Overpass, system-ui, sans-serif; font-weight: 600; font-size: 17px; line-height: 1.4; }
+  button, select { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; }
+  a { color: inherit; text-underline-offset: 3px; }
+  :focus-visible { outline: 3px solid var(--sign); outline-offset: 3px; }
+  ol { list-style: none; }
+
+  /* ---------- the day, as a paragraph ---------- */
+  .day {
+    background: var(--sky); font-family: Fraunces, Georgia, serif; font-weight: 400;
+    padding: 24px 24px 0; display: flex; flex-direction: column; min-height: calc(100vh - 50px); min-height: calc(100svh - 50px);
   }
-  :root[data-theme="light"] {
-    --paper: #f1f3f0; --paper-2: #e7eae5; --ink: #1b201d; --muted: #66706a; --faint: #aab2ac;
-    --card: #ffffff; --line: #d8ddd7; --water: #d3e1e6; --park: #d9e6cf; --street: #dde1db; --street-2: #d0d5cf;
-    --blaze: #d6402b; --blaze-ink: #ffffff; --walk: #2e7a8c; --chip: #e4e7e2;
-    --shadow: 0 1px 2px rgba(20,26,22,.08), 0 8px 24px rgba(20,26,22,.10);
+  .mark { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .mark small { font-size: inherit; font-weight: 400; margin-left: 10px; }
+  .para { font-size: clamp(27px, 8vw, 34px); line-height: 1.27; letter-spacing: -.022em; margin: 24px 0 28px; text-wrap: pretty; }
+  .word {
+    display: inline; padding: 0; text-align: inherit; letter-spacing: inherit; line-height: inherit;
+    text-decoration: underline; text-decoration-color: var(--thread);
+    text-decoration-thickness: .115em; text-underline-offset: .15em; text-decoration-skip-ink: none;
   }
-  :root[data-theme="dark"] {
-    --paper: #161a18; --paper-2: #1c211e; --ink: #e9ede9; --muted: #98a29b; --faint: #5b645e;
-    --card: #212723; --line: #2d342f; --water: #1b262b; --park: #202a1d; --street: #232925; --street-2: #2b322d;
-    --blaze: #ff6a4f; --blaze-ink: #1b100d; --walk: #62b4c8; --chip: #2a302b;
-    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  @media (hover: hover) { .word:not(.sel):hover { color: #b93c12; } }
+  .word.sel { background: var(--sun); box-shadow: 0 0 0 .1em var(--sun); }
+  select.word { -webkit-appearance: none; appearance: none; font-family: inherit; field-sizing: content; }
+  .asks { margin-top: auto; }
+  .asks p { font-size: 21px; line-height: 1.3; }
+  .likes { padding-bottom: 14px; }
+  .asks button { padding: 5px 0; }
+  .asks button[aria-pressed="false"] { text-decoration: none; opacity: .72; }
+  .likes button[aria-pressed="false"] { text-decoration: line-through; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; }
+  .have {
+    position: sticky; bottom: 0; z-index: 5; background: var(--sky);
+    border-top: 2px solid var(--ink); padding: 9px 24px calc(9px + env(safe-area-inset-bottom));
+    font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 21px;
   }
 
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: var(--paper-2);
-    color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    font-size: 15px;
-    line-height: 1.45;
-  }
-  .app {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-height: 100vh;
-  }
-
-  /* ---------- header ---------- */
-  header {
-    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
-    padding: 4px 4px 0;
-  }
-  .wordmark {
-    font-weight: 800; font-size: 24px; letter-spacing: -0.5px;
-    font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  }
-  .wordmark em { font-style: normal; color: var(--blaze); }
-  .where { font-size: 15px; font-weight: 600; margin: 0; color: var(--muted); }
-
-  /* ---------- controls ---------- */
-  .controls {
-    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 12px 18px; box-shadow: var(--shadow);
-  }
-  .control { display: flex; flex-direction: column; gap: 6px; }
-  .control-label {
-    font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--muted);
-  }
-  .pills { display: flex; gap: 6px; }
-  .pill {
-    border: 1px solid var(--line); background: transparent; color: var(--ink);
-    border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 600;
-    cursor: pointer; font-family: inherit;
-  }
-  a:focus-visible, button:focus-visible, select:focus-visible, .pin:focus-visible, .step:focus-visible {
-    outline: 2px solid var(--walk); outline-offset: 2px;
-  }
-  .pill.active { background: var(--blaze); border-color: var(--blaze); color: var(--blaze-ink); }
-  .chipbtn {
-    border: 1px solid var(--line); background: transparent; color: var(--ink);
-    border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
-    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .chipbtn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
-  .chipbtn.on { background: var(--chip); }
-  .chipbtn.on .dot { background: var(--blaze); }
-  .start-val { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .start-val select {
-    border: 1px solid var(--line); background: var(--card); color: var(--ink);
-    border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13.5px;
-  }
-
-  /* ---------- loop summary ---------- */
-  .loop-summary { padding: 6px 6px 2px; display: flex; flex-direction: column; gap: 6px; }
-  .loop-summary h2 {
-    font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-    font-size: 25px; font-weight: 800; line-height: 1.12; letter-spacing: -0.4px; margin: 0;
-  }
-  .facts, .heads-up, .parts { margin: 0; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .heads-up { color: var(--ink); }
-  .open-loop { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 4px; }
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
-    border-radius: 10px; padding: 9px 18px; font-size: 14px; font-weight: 700; text-decoration: none;
-    background: var(--blaze); color: var(--blaze-ink); border: 1px solid var(--blaze);
-  }
-  .btn.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
-  .parts a { color: var(--ink); font-weight: 600; display: inline-block; padding: 6px 0; margin-right: 12px; }
-
-  /* ---------- map + walking list ---------- */
-  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 16px; align-items: start; }
-  .map-col { position: sticky; top: 16px; }
-  .map-note { font-size: 12.5px; color: var(--muted); margin: 8px 6px 0; }
-  .map-wrap {
-    position: relative;
-    background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
-    overflow: hidden; box-shadow: var(--shadow);
-  }
-  .map-wrap svg { display: block; width: 100%; height: auto; }
-  .map-tag {
-    position: absolute; left: 14px; top: 12px;
-    font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-    color: var(--muted); background: color-mix(in srgb, var(--paper) 82%, transparent);
-    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
-  }
-  .street-name { fill: var(--faint); font-size: 11px; letter-spacing: .08em; }
-  .hood {
-    fill: var(--faint); font-size: 11.5px; font-weight: 700;
-    letter-spacing: .22em; opacity: .8;
-  }
-  .route {
-    fill: none; stroke: var(--blaze); stroke-width: 2.5;
-    stroke-dasharray: 1 7; stroke-linecap: round; stroke-linejoin: round;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .route { animation: march 26s linear infinite; }
-    @keyframes march { to { stroke-dashoffset: -400; } }
-  }
+  /* ---------- the signs on their post ---------- */
+  .walk { position: relative; padding: 34px 22px 26px; overflow: hidden; }
+  .walk::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; margin-left: -11px; background: var(--post); }
+  .walk > * { position: relative; max-width: 520px; margin-left: auto; margin-right: auto; }
+  .board, .card { background: var(--sign); color: #fff; border-radius: 9px; }
+  .board { padding: 18px 18px 20px; }
+  .board h2 { font-size: 31px; font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
+  .facts { margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .board svg { display: block; width: 100%; height: auto; margin: 14px 0 8px; }
+  .map-note { font-size: 14.5px; }
+  .heads-up { margin-top: 12px; padding-top: 12px; border-top: 2px solid #ffffff66; }
+  .heads-up:empty { display: none; }
+  .street { stroke: #ffffff2e; stroke-width: 3; }
+  .street.main { stroke-width: 7; }
+  .route { fill: none; stroke: #fff; stroke-width: 13; stroke-linejoin: round; }
   .pin { cursor: pointer; }
-  .pin circle.body { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; }
-  .pin text { fill: var(--paper); font-size: 12px; font-weight: 800; text-anchor: middle; pointer-events: none; }
-  .pin.sel circle.body { fill: var(--blaze); }
-  .pin.sel text { fill: var(--blaze-ink); }
-  .pin.sel circle.ring { stroke: var(--blaze); }
-  .pin circle.ring { fill: none; stroke: transparent; stroke-width: 1.5; }
-  .pin.start circle.body { fill: var(--blaze); }
-  .pin.start text { fill: var(--blaze-ink); font-size: 11px; }
-  .pin-time {
-    fill: var(--ink); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
-    paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
-  }
-  .pin-name {
-    fill: var(--ink); font-size: 12px; font-weight: 600;
-    paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
-  }
+  .pin circle { fill: #fff; stroke: var(--sign); stroke-width: 5; }
+  .pin text { fill: var(--sign); font-size: 25px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+  .pin.sel circle { fill: var(--sun); }
+  .pin:focus-visible { outline: none; }
+  .pin:focus-visible circle { stroke: var(--sun); }
 
-  /* ---------- walking list ---------- */
-  .steps { list-style: none; margin: 0; padding: 0; }
-  .step {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px 18px 18px; scroll-margin: 16px;
+  .btn {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px;
+    background: var(--post); color: #fff; border-radius: 9px; padding: 10px 18px 8px;
+    font-size: 21px; font-weight: 800; line-height: 1.15; letter-spacing: -.025em; text-decoration: none;
   }
-  .step.sel { border-color: var(--blaze); box-shadow: 0 0 0 1px var(--blaze); }
-  .step-top { display: flex; align-items: center; gap: 10px; }
-  .num {
-    flex: none; width: 28px; height: 28px; border-radius: 50%;
-    display: grid; place-items: center; font-size: 13px; font-weight: 800;
-    background: var(--ink); color: var(--paper);
-  }
-  .step.sel .num, .step.end .num { background: var(--blaze); color: var(--blaze-ink); }
-  .arrive { font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stay { margin-left: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .step h3 {
-    font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-    font-weight: 800; font-size: 20px; line-height: 1.15; letter-spacing: -0.3px; margin: 10px 0 0;
-  }
-  .place { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
-  .place a { color: var(--ink); text-underline-offset: 2px; }
-  .whygo {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 15.5px; line-height: 1.58; margin: 10px 0 14px; max-width: 52ch;
-  }
+  .btn::after { content: "→"; }
+  @media (hover: hover) { .btn:hover { background: #000; } }
+  .open-loop { margin-top: 10px; }
+  .parts { background: #fff; border-radius: 9px; padding: 12px 18px 10px; margin-top: 10px; font-size: 16px; }
+  .parts a { display: inline-block; padding: 6px 14px 4px 0; font-weight: 800; }
+
+  .steps { margin-top: 10px; }
   .leg {
-    margin: 0 0 0 31px; padding: 13px 0 13px 18px; border-left: 2.5px dotted var(--blaze);
-    font-size: 13.5px; font-weight: 700; color: var(--walk); font-variant-numeric: tabular-nums;
+    width: max-content; margin: 0 auto; padding: 9px 12px 6px; background: var(--sun);
+    font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums;
   }
-  .empty { padding: 20px; margin: 0; }
+  .step { scroll-margin: 16px; border-radius: 9px; }
+  .step:focus { outline: 0; }
+  .sign {
+    display: block; width: 100%; background: #fff; color: var(--sign);
+    border: 5px solid var(--sign); border-radius: 9px; overflow: hidden; text-align: center;
+  }
+  .sign .band {
+    display: flex; justify-content: space-between; gap: 12px; background: var(--sign); color: #fff;
+    padding: 2px 9px 5px; font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left;
+  }
+  .sign .street-name { display: block; font-size: clamp(30px, 11.6vw, 58px); font-weight: 800; line-height: 1; letter-spacing: -.045em; white-space: nowrap; padding: 13px 8px 4px; }
+  @media (hover: hover) { button.sign:hover .street-name { background: #e8eefb; } }
+  .info { display: grid; gap: 10px; padding-top: 10px; }
+  .info[hidden] { display: none; }
+  .card { padding: 20px 20px 22px; }
+  .card h3 { font-size: 34px; font-weight: 800; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+  .whygo { font-size: 19px; line-height: 1.42; margin-top: 12px; }
+  .place { margin-top: 14px; padding-top: 12px; border-top: 2px solid #ffffff66; }
+  .plate {
+    display: flex; justify-content: space-between; align-items: center; background: #fff; color: var(--post);
+    border: 5px solid var(--post); border-radius: 9px; padding: 9px 15px 3px;
+  }
+  .arrive { font-size: 46px; font-weight: 800; line-height: 1.05; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .arrive small { font-size: 18px; letter-spacing: 0; }
+  .stay { font-weight: 700; }
+  .next { justify-self: center; background: var(--sun); padding: 10px 12px 6px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .to-day { font-weight: 700; padding-top: 4px; }
+  .empty { background: #fff; border-radius: 9px; padding: 18px; font-size: 20px; }
 
-  footer {
-    font-size: 12.5px; color: var(--muted); padding: 10px 6px 14px;
-    display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between;
-  }
-  footer p { margin: 0; }
-  footer a { color: inherit; }
+  footer { position: relative; background: var(--post); color: #fff; font-size: 15px; padding: 20px 24px; display: grid; gap: 8px; }
 
-  @media (max-width: 900px) {
-    .stage { grid-template-columns: minmax(0, 1fr); }
-    .map-col { position: static; }
-    .btn.quiet { width: 100%; }
+  /* ---------- wide: the paragraph stays put beside the signs ---------- */
+  @media (min-width: 700px) and (min-height: 600px) { .para { font-size: 44px; } }
+  @media (min-width: 1100px) and (min-height: 680px) {
+    .page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(430px, 1fr); }
+    .left { background: var(--sky); }
+    .day { min-height: auto; padding: 36px 48px 0; }
+    .para { font-size: clamp(28px, min(3.05vw, 4.2vh), 52px); line-height: 1.24; margin: 28px 0 24px; max-width: 24em; }
+    .have { position: static; margin: 0 48px; padding: 12px 0 24px; }
+    .asks p, .have { font-size: 22px; }
+    .walk { padding: 40px 36px; }
+    .to-day { display: none; }
+    .sign .street-name { font-size: 50px; }
+    footer { grid-template-columns: 1fr auto; gap: 40px; padding: 20px 48px; }
+    .stay-put { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    .stay-put .day { flex: 1; }
   }
-  @media (max-width: 620px) {
-    .controls { gap: 14px; padding: 14px; }
-    .pills { flex-wrap: wrap; }
-    .pill, .chipbtn, .start-val select { min-height: 40px; }
-    .open-loop .btn { width: 100%; }
-    /* the drawing shrinks to a third of its size here: keep the numbers, leave the names to the list */
-    .pin-name, .pin-time, .street-name, .hood { display: none; }
-    .pin circle.body { r: 27px; }
-    .pin circle.ring { r: 34px; stroke-width: 4; }
-    .pin text, .pin.start text { font-size: 28px; transform: translateY(5.5px); }
-    .route { stroke-width: 6; stroke-dasharray: 1 14; }
-  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 
-<div class="app">
-  <header>
-    <div class="wordmark">hey<em>visit</em></div>
-    <h1 class="where">Toronto, on foot</h1>
-  </header>
+<div class="page">
+  <div class="left"><div class="stay-put">
+    <section class="day">
+      <h1 class="mark">heyvisit <small>Toronto, on foot</small></h1>
+      <p class="para" id="para" aria-live="polite"></p>
+      <div class="asks">
+        <p class="likes" id="catChips" role="group" aria-label="Interests">I like
+          <button class="word" data-cat="food" aria-pressed="true">food and drink</button>,
+          <button class="word" data-cat="culture" aria-pressed="true">culture</button>,
+          <button class="word" data-cat="shopping" aria-pressed="true">shopping</button> and
+          <button class="word" data-cat="outdoors" aria-pressed="true">the outdoors</button>.</p>
+      </div>
+    </section>
+    <p class="have" id="tripPills" role="group" aria-label="Trip length">I have
+      <button class="word" data-trip="day" aria-pressed="true">a full day</button> or
+      <button class="word" data-trip="half" aria-pressed="false">half a day</button> here.</p>
+  </div></div>
 
-  <div class="controls">
-    <div class="control">
-      <span class="control-label">How long have you got?</span>
-      <div class="pills" id="tripPills" role="group" aria-label="Trip length">
-        <button class="pill" data-trip="half" aria-pressed="false">Half day</button>
-        <button class="pill active" data-trip="day" aria-pressed="true">Full day</button>
-      </div>
-    </div>
-    <div class="control">
-      <span class="control-label">What are you into?</span>
-      <div class="pills" id="catChips" role="group" aria-label="Interests">
-        <button class="chipbtn on" data-cat="food" aria-pressed="true"><span class="dot"></span>Food &amp; drink</button>
-        <button class="chipbtn on" data-cat="culture" aria-pressed="true"><span class="dot"></span>Culture</button>
-        <button class="chipbtn on" data-cat="shopping" aria-pressed="true"><span class="dot"></span>Shopping</button>
-        <button class="chipbtn on" data-cat="outdoors" aria-pressed="true"><span class="dot"></span>Outdoors</button>
-      </div>
-    </div>
-    <div class="control">
-      <label class="control-label" for="startAt">Start at Union Station</label>
-      <div class="start-val">
-        <select id="startAt">
-          <option value="570">9:30 am</option>
-          <option value="600">10:00 am</option>
-          <option value="630">10:30 am</option>
-          <option value="660">11:00 am</option>
-        </select>
-      </div>
-    </div>
-  </div>
-
-  <section class="loop-summary" aria-live="polite">
-    <h2 id="loopTitle">Your loop</h2>
-    <p class="facts" id="loopFacts"></p>
-    <p class="heads-up" id="headsUp"></p>
+  <main class="walk">
+    <section class="board">
+      <h2 id="loopTitle">Your loop</h2>
+      <p class="facts" id="loopFacts"></p>
+      <svg id="map" viewBox="125 215 670 405" role="group" aria-label="Sketch map of downtown Toronto with your loop"></svg>
+      <p class="map-note">A sketch, not to scale. The walking times are measured on real streets.</p>
+      <p class="heads-up" id="headsUp"></p>
+    </section>
     <div class="open-loop" id="openLoop"></div>
-  </section>
-
-  <main class="stage">
-    <div class="map-col">
-      <div class="map-wrap">
-        <svg id="map" viewBox="0 0 1000 620" role="group" aria-label="Sketch map of downtown Toronto with your loop"></svg>
-      </div>
-      <p class="map-note">This map is a sketch, not to scale. The walking times in the list are measured on real streets.</p>
-    </div>
     <ol class="steps" id="steps"></ol>
   </main>
-
-  <footer>
-    <p>Hours checked December 2026. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
-    <p><a href="https://charleslim.net">Built by Charles Lim</a></p>
-  </footer>
 </div>
+
+<footer>
+  <p>Hours checked December 2026. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  <p><a href="https://charleslim.net">Built by Charles Lim</a></p>
+</footer>
 
 <script>
 (function () {
@@ -313,61 +187,73 @@
 
   var STOPS = {
     union: { x: 470, y: 520, name: "Union Station", cats: [], dwell: 0,
+      street: "Front St W",
       address: "65 Front St W",
       hours: "Open every day",
       link: "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/union-station/",
       whyGo: "You start and finish under the Great Hall's vaulted ceiling. Look up at the stone just below it: the names carved there are the Canadian cities you could once reach by train from this room. If you're carrying luggage, BagsAway in the indoor SkyWalk, by the UP Express, will store it." },
     stl: { x: 600, y: 468, name: "St. Lawrence Market", cats: ["food"], dwell: 40,
+      street: "Front St E", says: ["eat breakfast at ", "St. Lawrence Market"],
       address: "93 Front St E",
       hours: "Tue to Fri 9 to 7, Sat 7 to 5, Sun 10 to 5. Closed Mon",
       link: "https://www.stlawrencemarket.com/pages/hours_parking/",
       whyGo: "Have breakfast here. You want the peameal bacon sandwich from Carousel Bakery: cured pork, rolled in cornmeal, piled on a plain bun. Then do a lap of the counters and buy a piece of cheese for later." },
     distillery: { x: 735, y: 438, name: "Distillery District", cats: ["culture", "shopping"], dwell: 60,
+      street: "Mill St", says: ["walk the brick lanes of the ", "Distillery District"],
       address: "55 Mill St",
       hours: "Mon to Thu 10 to 9, Fri and Sat 10 to 10, Sun 11 to 9",
       link: "https://www.thedistillerydistrict.com/",
       whyGo: "You're walking through what was once the largest distillery in the world, begun with a brick windmill in 1832. Cars and bikes aren't allowed in, so you can wander the cobbled lanes with your eyes on the Victorian brick instead of the traffic." },
     sugar: { x: 665, y: 556, name: "Sugar Beach", cats: ["outdoors"], dwell: 25,
+      street: "Dockside Dr", says: ["sit under a pink umbrella at ", "Sugar Beach"],
       address: "11 Dockside Dr",
       hours: "Open every day, free",
       link: "https://www.waterfrontoronto.ca/our-projects/canadas-sugar-beach",
       whyGo: "You get 36 candy-pink umbrellas on a strip of sand, looking straight at a working sugar refinery. In summer, freighters tie up in the slip beside you to unload for Redpath. It shouldn't work as a beach, and then you sit down and it does." },
     harbour: { x: 425, y: 572, name: "Harbourfront Centre", cats: ["outdoors", "culture"], dwell: 40,
+      street: "Queens Quay W", says: ["finish by the lake at ", "Harbourfront"],
       address: "235 Queens Quay W",
       hours: "Building Tue to Sun 10 to 7. Rink daily from 10 in winter. Power Plant gallery Wed to Sun 11 to 6",
       link: "https://harbourfrontcentre.com/program/skate/",
       whyGo: "In winter you can skate beside the lake for free, and rent skates for $15 if yours are at home. The Power Plant next door is free all year, so you can step out of the wind and into a room of contemporary art without buying a ticket." },
     cntower: { x: 385, y: 498, name: "CN Tower", cats: ["culture"], dwell: 60,
+      street: "Bremner Blvd", says: ["stand on the glass floor of the ", "CN Tower"],
       address: "290 Bremner Blvd",
       hours: "Daily 10 to 11, last entry 9 pm",
       link: "https://www.cntower.ca/plan-your-visit/tickets-and-hours/hours",
       whyGo: "It's the obvious one, and you should go anyway. Stand on the glass floor and look 342 metres straight down between your shoes. On a clear day you can see across the lake as far as Niagara Falls. Book your ticket ahead." },
     graffiti: { x: 330, y: 402, name: "Graffiti Alley", cats: ["culture"], dwell: 20,
+      street: "Rush Lane", says: ["cut through ", "Graffiti Alley"],
       address: "Rush Lane, from Portland St to Spadina Ave, just south of Queen St W",
       hours: "Always open, free",
       link: "https://www.atlasobscura.com/places/graffiti-alley-rush-lane",
       whyGo: "Turn off Queen Street and you're in three blocks of paint, wall to wall, on the back of ordinary shops. Artists keep painting over each other here, so the piece you photograph today may be gone the next time you visit." },
     ago: { x: 420, y: 328, name: "Art Gallery of Ontario", cats: ["culture"], dwell: 75,
+      street: "Dundas St W", says: ["climb the staircase at the ", "Art Gallery"],
       address: "317 Dundas St W",
       hours: "Tue and Thu 10:30 to 5, Wed and Fri 10:30 to 9, Sat and Sun 10:30 to 5:30. Closed Mon",
       link: "https://ago.ca/visit",
       whyGo: "Climb Frank Gehry's spiral staircase first: 138 steps wrapped in Douglas fir, twisting up through a glass roof to a view of the city. Then come back down to Level 2 for the Group of Seven, whose lakes and pines taught Canada what it looks like. Adults pay $30." },
     chinatown: { x: 360, y: 300, name: "Chinatown", cats: ["food"], dwell: 45,
+      street: "Spadina Ave", says: ["have dumplings in ", "Chinatown"],
       address: "Mother's Dumplings, 421 Spadina Ave",
       hours: "Daily from 11:30, weekends from 11:15, until 10",
       link: "https://guide.michelin.com/ca/en/ontario/toronto/restaurant/mother-s-dumplings",
       whyGo: "Time your lunch for Spadina Avenue. At Mother's Dumplings, which began in 2005 as an eight-table room around the corner, you can have them boiled or steamed. Order one of each and share." },
     kensington: { x: 292, y: 268, name: "Kensington Market", cats: ["food", "shopping"], dwell: 40,
+      street: "Kensington Ave", says: ["get lost in ", "Kensington Market"],
       address: "Start at 14 Kensington Ave",
       hours: "Streets always open. Courage My Love Mon to Sat 11:30 to 6, Sun 1 to 5",
       link: "https://couragemylovetoronto.com/visit",
       whyGo: "Start at Courage My Love, the family-run vintage shop that has been here since 1975, then let yourself get lost in the few blocks around it. If you're here on the last Sunday of a summer month, look for Pedestrian Sunday, when the cars go and the street performers arrive." },
     bellwoods: { x: 178, y: 358, name: "Trinity Bellwoods Park", cats: ["outdoors"], dwell: 25,
+      street: "Strachan Ave", says: ["look for white squirrels in ", "Trinity Bellwoods"],
       address: "The stone gates, Queen St W at Strachan Ave",
       hours: "Open every day, free",
       link: "https://trinitybellwoods.ca/nature-and-park-history/",
       whyGo: "Go in through the old Trinity College gates, restored in 2007 and still the spot where the neighbourhood says to meet. Then slow down for a while. Watch the trees south of the recreation centre, where the park's white squirrels live." },
     queenwest: { x: 248, y: 400, name: "West Queen West", cats: ["shopping"], dwell: 35,
+      street: "Queen St W", says: ["flip through records on ", "West Queen West"],
       address: "Resolute Records, 703A Queen St W",
       hours: "Shops set their own hours. Resolute Records Wed to Sun from noon",
       link: "https://resoluterecords.ca/",
@@ -400,6 +286,12 @@
 
   var state = { trip: "day", start: 9 * 60 + 30, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null };
 
+  var startAt = document.createElement("select");
+  startAt.id = "startAt";
+  startAt.className = "word";
+  startAt.setAttribute("aria-label", "Start time");
+  startAt.innerHTML = '<option value="570">9:30</option><option value="600">10:00</option><option value="630">10:30</option><option value="660">11:00</option>';
+
   var svg = document.getElementById("map");
   var NS = "http://www.w3.org/2000/svg";
 
@@ -412,40 +304,15 @@
 
   /* ---------- static map background ---------- */
   function drawBase() {
-    el("rect", { x: 0, y: 0, width: 1000, height: 620, fill: "var(--paper)" });
-
     // streets — loose downtown grid
-    var vx = [120, 200, 292, 360, 420, 480, 540, 610, 690, 770, 850, 930];
-    vx.forEach(function (x) {
-      el("line", { x1: x, y1: 30, x2: x + 8, y2: 590, stroke: "var(--street)", "stroke-width": x === 360 || x === 540 ? 5 : 2.5 });
+    [120, 200, 292, 360, 420, 480, 540, 610, 690, 770].forEach(function (x) {
+      el("line", { x1: x, y1: 200, x2: x + 8, y2: 590, class: "street" + (x === 360 || x === 540 ? " main" : "") });
     });
-    var hy = [80, 140, 205, 268, 330, 400, 468, 520];
-    hy.forEach(function (y) {
-      el("line", { x1: 40, y1: y, x2: 960, y2: y - 6, stroke: "var(--street)", "stroke-width": y === 400 || y === 520 ? 5 : 2.5 });
+    [268, 330, 400, 468, 520].forEach(function (y) {
+      el("line", { x1: 100, y1: y, x2: 820, y2: y - 6, class: "street" + (y === 400 || y === 520 ? " main" : "") });
     });
-    // one diagonal
-    el("line", { x1: 690, y1: 330, x2: 850, y2: 190, stroke: "var(--street-2)", "stroke-width": 3 });
-
-    // parks
-    el("rect", { x: 148, y: 318, width: 88, height: 88, rx: 14, fill: "var(--park)" });
-    el("rect", { x: 398, y: 300, width: 52, height: 56, rx: 10, fill: "var(--park)" });
-    el("rect", { x: 700, y: 100, width: 110, height: 66, rx: 12, fill: "var(--park)" });
-
     // lake
-    el("path", { d: "M0,606 C180,588 320,600 470,596 C640,592 800,604 1000,592 L1000,620 L0,620 Z", fill: "var(--water)" });
-    el("path", { d: "M540,612 C620,604 700,606 780,610 L780,620 L540,620 Z", fill: "var(--park)", opacity: "0.7" });
-
-    // street names
-    var sn = el("text", { x: 700, y: 394, class: "street-name" }); sn.textContent = "QUEEN ST E";
-    var sn2 = el("text", { x: 120, y: 514, class: "street-name" }); sn2.textContent = "FRONT ST W";
-    var sn3 = el("text", { x: 366, y: 120, class: "street-name", transform: "rotate(90 366 120)" }); sn3.textContent = "SPADINA AVE";
-    var sn4 = el("text", { x: 546, y: 150, class: "street-name", transform: "rotate(90 546 150)" }); sn4.textContent = "YONGE ST";
-
-    // neighbourhood labels
-    [["OLD TOWN", 596, 430], ["HARBOURFRONT", 300, 596], ["KENSINGTON", 236, 238], ["GRANGE PARK", 470, 268], ["THE ISLANDS", 620, 610]].forEach(function (h) {
-      var t = el("text", { x: h[1], y: h[2], class: "hood" });
-      t.textContent = h[0];
-    });
+    el("path", { d: "M100,606 C180,588 320,600 470,596 C640,592 800,604 820,592 L820,620 L100,620 Z", fill: "#7fb0ff" });
   }
 
   /* ---------- dynamic layer ---------- */
@@ -516,32 +383,53 @@
     // pins
     route.forEach(function (id, i) {
       var s = STOPS[id];
-      var g = el("g", { class: "pin" + (id === "union" ? " start" : "") + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
+      var g = el("g", { class: "pin" + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
       g.setAttribute("aria-label", s.name);
-      el("circle", { class: "ring", cx: s.x, cy: s.y, r: 17 }, g);
-      el("circle", { class: "body", cx: s.x, cy: s.y, r: 12 }, g);
-      var t = el("text", { x: s.x, y: s.y + 4.5 }, g);
-      t.textContent = id === "union" ? "★" : String(i);
-      var below = id === "queenwest" || id === "stl"; // keeps these names clear of their neighbours
-      var lx = below ? s.x - 8 : s.x + 18, ly = below ? s.y + 30 : s.y - 8;
-      var nm = el("text", { x: lx, y: ly, class: "pin-name" }, dyn);
-      nm.textContent = s.name;
-      var pt = el("text", { x: lx, y: ly + 15, class: "pin-time" }, dyn);
-      pt.textContent = fmt(tt.times[id]);
-      function pick() {
-        state.sel = id;
-        render();
-        var step = document.getElementById("step-" + id);
-        step.focus({ preventScroll: true });
-        step.scrollIntoView({ block: "start" });
-      }
-      g.addEventListener("click", pick);
-      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      el("circle", { cx: s.x, cy: s.y, r: 23 }, g);
+      var t = el("text", { x: s.x, y: s.y + 9 }, g);
+      t.textContent = id === "union" ? "U" : String(i);
+      g.addEventListener("click", function () { visit(id); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(id); } });
     });
 
+    renderPara(route, tt);
     renderSteps(route, tt);
     renderSummary(route, tt);
   }
+
+  // Open a stop's sign and bring it into view.
+  function visit(id) {
+    state.sel = id;
+    render();
+    var step = document.getElementById("step-" + id);
+    step.focus({ preventScroll: true });
+    step.scrollIntoView({ block: "start" });
+  }
+
+  /* ---------- the day as a paragraph ---------- */
+  var JOIN = [", then ", " and "];
+  function renderPara(route, tt) {
+    var stops = route.slice(1), html = "Leave Union at <span id=\"startSlot\"></span>. ";
+    if (!stops.length) html += "Then what? Pick something you like below.";
+    for (var i = 0; i < stops.length; i += 2) {
+      var pair = stops.slice(i, i + 2).map(phrase);
+      var line = pair.join(JOIN[(i / 2) % 2]);
+      html += line.charAt(0).toUpperCase() + line.slice(1) + ". ";
+    }
+    if (stops.length) html += "You're back at Union by " + fmt(tt.end) + ".";
+    var para = document.getElementById("para"), focused = document.activeElement === startAt;
+    para.innerHTML = html;
+    document.getElementById("startSlot").replaceWith(startAt);
+    if (focused) startAt.focus({ preventScroll: true });
+  }
+  function phrase(id) {
+    var says = STOPS[id].says;
+    return says[0] + '<button class="word' + (id === state.sel ? " sel" : "") + '" data-stop="' + id + '">' + says[1] + "</button>";
+  }
+  document.getElementById("para").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-stop]");
+    if (b) visit(b.dataset.stop);
+  });
 
   function link(href, text, cls, label) {
     return '<a href="' + href.replace(/&/g, "&amp;") + '" target="_blank" rel="noopener"' +
@@ -549,32 +437,53 @@
   }
 
   function leg(a, b) {
-    return '<p class="leg">' + walkMin(a, b) + " min walk · " + km(metres(a, b)) + "</p>";
+    return '<p class="leg">' + walkMin(a, b) + " min walk, " + km(metres(a, b)) + "</p>";
   }
 
   function renderSteps(route, tt) {
     var list = document.getElementById("steps");
     if (route.length < 2) {
-      list.innerHTML = '<li class="step empty">Nothing on this loop matches yet. Turn on another interest above.</li>';
+      list.innerHTML = '<li class="empty">Nothing on this loop matches yet. Turn on another interest to fill the day.</li>';
       return;
     }
-    var html = route.map(function (id, i) {
-      var s = STOPS[id], home = id === "union";
+    list.innerHTML = route.map(function (id, i) {
+      var s = STOPS[id], home = id === "union", open = id === state.sel, next = route[(i + 1) % route.length];
       return "<li>" +
-        '<div class="step' + (home ? " end" : "") + (id === state.sel ? " sel" : "") + '" id="step-' + id + '" tabindex="-1">' +
-        '<div class="step-top"><span class="num" aria-hidden="true">' + (home ? "★" : i) + "</span>" +
-        '<span class="arrive">' + (home ? "Start " : "Arrive ") + clock(tt.times[id]) + "</span>" +
-        (s.dwell ? '<span class="stay">Stay about ' + s.dwell + " min</span>" : "") + "</div>" +
-        "<h3>" + s.name + "</h3>" +
-        '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p>" +
+        '<div class="step" id="step-' + id + '" tabindex="-1">' +
+        '<button class="sign" data-stop="' + id + '" aria-expanded="' + open + '" aria-controls="info-' + id + '">' +
+        '<span class="band"><span>' + s.name + "</span><span>" + fmt(tt.times[id]) + "</span></span>" +
+        '<span class="street-name">' + s.street + "</span></button>" +
+        '<div class="info" id="info-' + id + '"' + (open ? "" : " hidden") + ">" +
+        '<div class="card"><h3>' + s.name + "</h3>" +
         '<p class="whygo">' + s.whyGo + "</p>" +
-        link(mapsUrl([id]), home ? "Directions to the start" : "Directions", "btn quiet", "Directions to " + s.name + " in Google Maps") +
-        "</div>" + leg(id, route[(i + 1) % route.length]) + "</li>";
-    }).join("");
-    html += '<li><div class="step end"><div class="step-top"><span class="num" aria-hidden="true">★</span>' +
-      '<span class="arrive">Back at Union Station ' + clock(tt.end) + "</span></div></div></li>";
-    list.innerHTML = html;
+        '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p></div>" +
+        '<p class="plate"><span class="arrive">' + clock(tt.times[id]).replace(/ (am|pm)/, " <small>$1</small>") + "</span>" +
+        (home ? "<span>Start here</span>" : '<span class="stay">Stay about ' + s.dwell + " min</span>") + "</p>" +
+        link(mapsUrl([id]), "Walk me there", "btn", "Walk me to " + s.name + " in Google Maps") +
+        (next === "union" ? "" : '<button class="next" data-next="' + next + '">Next: ' + STOPS[next].name + "</button>") +
+        '<button class="next to-day" data-day>Back to the whole day</button>' +
+        "</div></div>" + leg(id, next) + "</li>";
+    }).join("") +
+      '<li><div class="sign"><span class="band"><span>Back at Union Station</span><span>' + fmt(tt.end) + "</span></span>" +
+      '<span class="street-name">' + STOPS.union.street + "</span></div></li>";
   }
+  document.getElementById("steps").addEventListener("click", function (e) {
+    var next = e.target.closest("[data-next]"), sign = e.target.closest("button.sign");
+    if (next) return visit(next.dataset.next);
+    if (e.target.closest("[data-day]")) {
+      var word = document.querySelector("#para .sel") || startAt;
+      word.focus({ preventScroll: true });
+      return window.scrollTo(0, 0);
+    }
+    if (!sign) return;
+    // Opening or closing in place: the sign that was tapped stays under the finger.
+    var id = sign.dataset.stop, before = sign.getBoundingClientRect().top;
+    state.sel = state.sel === id ? null : id;
+    render();
+    sign = document.querySelector("#step-" + id + " .sign");
+    window.scrollBy({ top: sign.getBoundingClientRect().top - before, behavior: "instant" });
+    sign.focus({ preventScroll: true });
+  });
 
   function renderSummary(route, tt) {
     var stops = route.length - 1, facts = "", heads = "", open = "";
@@ -582,8 +491,8 @@
       var m = 0;
       route.forEach(function (id, i) { m += metres(id, route[(i + 1) % route.length]); });
       var mins = tt.end - state.start;
-      facts = stops + (stops === 1 ? " stop" : " stops") + " · " + (m / 1000).toFixed(1) + " km on foot · " +
-        Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") + " · back at Union by " + clock(tt.end);
+      facts = stops + (stops === 1 ? " stop" : " stops") + ", " + (m / 1000).toFixed(1) + " km on foot, " +
+        Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") + ", back at Union by " + clock(tt.end);
 
       var market = route.indexOf("stl") > 0, gallery = route.indexOf("ago") > 0;
       if (market || gallery) {
@@ -616,20 +525,19 @@
     if (!b) return;
     state.trip = b.dataset.trip;
     limitStarts();
-    this.querySelectorAll(".pill").forEach(function (p) { p.classList.toggle("active", p === b); p.setAttribute("aria-pressed", p === b); });
+    this.querySelectorAll("[data-trip]").forEach(function (p) { p.setAttribute("aria-pressed", p === b); });
     render();
   });
   document.getElementById("catChips").addEventListener("click", function (e) {
     var b = e.target.closest("[data-cat]");
     if (!b) return;
     state.cats[b.dataset.cat] = !state.cats[b.dataset.cat];
-    b.classList.toggle("on", state.cats[b.dataset.cat]);
     b.setAttribute("aria-pressed", state.cats[b.dataset.cat]);
     render();
   });
 
   // From 11:00 the full day reaches Harbourfront Centre too late: its building closes at 7 pm.
-  var startAt = document.getElementById("startAt");
+  // The start time is a word in the paragraph, so it is made here and moved into each new one.
   var lateStart = startAt.querySelector('option[value="660"]');
   function limitStarts() {
     if (state.trip === "half") {
