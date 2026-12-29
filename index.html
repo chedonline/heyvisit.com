@@ -65,16 +65,21 @@
   .board { padding: 18px 18px 20px; }
   .board h2 { font-size: 31px; font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
   .facts { margin-top: 8px; font-variant-numeric: tabular-nums; }
-  .board svg { display: block; width: 100%; height: auto; margin: 14px 0 8px; }
+  .board svg { display: block; width: calc(100% + 36px); height: auto; margin: 14px -18px 10px; }
   .map-note { font-size: 14.5px; }
   .heads-up { margin-top: 12px; padding-top: 12px; border-top: 2px solid #ffffff66; }
   .heads-up:empty { display: none; }
-  .street { stroke: #ffffff2e; stroke-width: 3; }
-  .street.main { stroke-width: 7; }
-  .route { fill: none; stroke: #fff; stroke-width: 13; stroke-linejoin: round; }
+  .water { fill: #7fb0ff; fill-rule: evenodd; }
+  .park { fill: #2a67c9; }
+  .street { fill: none; stroke: #ffffff2e; stroke-width: 3; stroke-linejoin: round; }
+  .street.main { stroke: #ffffff4d; stroke-width: 6; }
+  .route { fill: none; stroke: #fff; stroke-width: 9; stroke-linejoin: round; stroke-linecap: round; }
+  .scale { fill: none; stroke: #fff; stroke-width: 3; }
+  .board svg text { fill: #fff; font-size: 23px; font-weight: 700; paint-order: stroke; stroke: var(--sign); stroke-width: 7; stroke-linejoin: round; pointer-events: none; }
+  .board svg .name { fill: #cfe0ff; font-size: 21px; font-weight: 600; stroke-width: 9; }
   .pin { cursor: pointer; }
   .pin circle { fill: #fff; stroke: var(--sign); stroke-width: 5; }
-  .pin text { fill: var(--sign); font-size: 25px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+  .board svg .num { fill: var(--sign); font-size: 25px; font-weight: 800; text-anchor: middle; stroke: none; }
   .pin.sel circle { fill: var(--sun); }
   .pin:focus-visible { outline: none; }
   .pin:focus-visible circle { stroke: var(--sun); }
@@ -167,8 +172,8 @@
     <section class="board">
       <h2 id="loopTitle">Your loop</h2>
       <p class="facts" id="loopFacts"></p>
-      <svg id="map" viewBox="125 215 670 405" role="group" aria-label="Sketch map of downtown Toronto with your loop"></svg>
-      <p class="map-note">A sketch, not to scale. The walking times are measured on real streets.</p>
+      <svg id="map" viewBox="0 0 670 497" role="group" aria-label="Map of downtown Toronto with your loop"></svg>
+      <p class="map-note">Drawn to scale, north at the top. The white line is the walk, street by street. Tap a stop to open its sign. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
       <p class="heads-up" id="headsUp"></p>
     </section>
     <div class="open-loop" id="openLoop"></div>
@@ -186,73 +191,73 @@
   "use strict";
 
   var STOPS = {
-    union: { x: 470, y: 520, name: "Union Station", cats: [], dwell: 0,
+    union: { at: [43.6457, -79.3806], tag: "Union", side: "t", name: "Union Station", cats: [], dwell: 0,
       street: "Front St W",
       address: "65 Front St W",
       hours: "Open every day",
       link: "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/union-station/",
       whyGo: "You start and finish under the Great Hall's vaulted ceiling. Look up at the stone just below it: the names carved there are the Canadian cities you could once reach by train from this room. If you're carrying luggage, BagsAway in the indoor SkyWalk, by the UP Express, will store it." },
-    stl: { x: 600, y: 468, name: "St. Lawrence Market", cats: ["food"], dwell: 40,
+    stl: { at: [43.6491, -79.3717], tag: "Market", side: "tb", name: "St. Lawrence Market", cats: ["food"], dwell: 40,
       street: "Front St E", says: ["eat breakfast at ", "St. Lawrence Market"],
       address: "93 Front St E",
       hours: "Tue to Fri 9 to 7, Sat 7 to 5, Sun 10 to 5. Closed Mon",
       link: "https://www.stlawrencemarket.com/pages/hours_parking/",
       whyGo: "Have breakfast here. You want the peameal bacon sandwich from Carousel Bakery: cured pork, rolled in cornmeal, piled on a plain bun. Then do a lap of the counters and buy a piece of cheese for later." },
-    distillery: { x: 735, y: 438, name: "Distillery District", cats: ["culture", "shopping"], dwell: 60,
+    distillery: { at: [43.6503, -79.3592], tag: "Distillery", side: "t", name: "Distillery District", cats: ["culture", "shopping"], dwell: 60,
       street: "Mill St", says: ["walk the brick lanes of the ", "Distillery District"],
       address: "55 Mill St",
       hours: "Mon to Thu 10 to 9, Fri and Sat 10 to 10, Sun 11 to 9",
       link: "https://www.thedistillerydistrict.com/",
       whyGo: "You're walking through what was once the largest distillery in the world, begun with a brick windmill in 1832. Cars and bikes aren't allowed in, so you can wander the cobbled lanes with your eyes on the Victorian brick instead of the traffic." },
-    sugar: { x: 665, y: 556, name: "Sugar Beach", cats: ["outdoors"], dwell: 25,
+    sugar: { at: [43.6432, -79.3676], tag: "Sugar Beach", side: "r", name: "Sugar Beach", cats: ["outdoors"], dwell: 25,
       street: "Dockside Dr", says: ["sit under a pink umbrella at ", "Sugar Beach"],
       address: "11 Dockside Dr",
       hours: "Open every day, free",
       link: "https://www.waterfrontoronto.ca/our-projects/canadas-sugar-beach",
       whyGo: "You get 36 candy-pink umbrellas on a strip of sand, looking straight at a working sugar refinery. In summer, freighters tie up in the slip beside you to unload for Redpath. It shouldn't work as a beach, and then you sit down and it does." },
-    harbour: { x: 425, y: 572, name: "Harbourfront Centre", cats: ["outdoors", "culture"], dwell: 40,
+    harbour: { at: [43.6389, -79.3828], tag: "Harbourfront", side: "b", name: "Harbourfront Centre", cats: ["outdoors", "culture"], dwell: 30,
       street: "Queens Quay W", says: ["finish by the lake at ", "Harbourfront"],
       address: "235 Queens Quay W",
       hours: "Building Tue to Sun 10 to 7. Rink daily from 10 in winter. Power Plant gallery Wed to Sun 11 to 6",
       link: "https://harbourfrontcentre.com/program/skate/",
       whyGo: "In winter you can skate beside the lake for free, and rent skates for $15 if yours are at home. The Power Plant next door is free all year, so you can step out of the wind and into a room of contemporary art without buying a ticket." },
-    cntower: { x: 385, y: 498, name: "CN Tower", cats: ["culture"], dwell: 60,
+    cntower: { at: [43.6426, -79.3868], tag: "CN Tower", side: "l", name: "CN Tower", cats: ["culture"], dwell: 60,
       street: "Bremner Blvd", says: ["stand on the glass floor of the ", "CN Tower"],
       address: "290 Bremner Blvd",
       hours: "Daily 10 to 11, last entry 9 pm",
       link: "https://www.cntower.ca/plan-your-visit/tickets-and-hours/hours",
       whyGo: "It's the obvious one, and you should go anyway. Stand on the glass floor and look 342 metres straight down between your shoes. On a clear day you can see across the lake as far as Niagara Falls. Book your ticket ahead." },
-    graffiti: { x: 330, y: 402, name: "Graffiti Alley", cats: ["culture"], dwell: 20,
+    graffiti: { at: [43.64803, -79.39792], tag: "Graffiti Alley", side: "r", name: "Graffiti Alley", cats: ["culture"], dwell: 20,
       street: "Rush Lane", says: ["cut through ", "Graffiti Alley"],
       address: "Rush Lane, from Portland St to Spadina Ave, just south of Queen St W",
       hours: "Always open, free",
       link: "https://www.atlasobscura.com/places/graffiti-alley-rush-lane",
       whyGo: "Turn off Queen Street and you're in three blocks of paint, wall to wall, on the back of ordinary shops. Artists keep painting over each other here, so the piece you photograph today may be gone the next time you visit." },
-    ago: { x: 420, y: 328, name: "Art Gallery of Ontario", cats: ["culture"], dwell: 75,
+    ago: { at: [43.6541, -79.3927], tag: "Art Gallery", side: "b", name: "Art Gallery of Ontario", cats: ["culture"], dwell: 75,
       street: "Dundas St W", says: ["climb the staircase at the ", "Art Gallery"],
       address: "317 Dundas St W",
       hours: "Tue and Thu 10:30 to 5, Wed and Fri 10:30 to 9, Sat and Sun 10:30 to 5:30. Closed Mon",
       link: "https://ago.ca/visit",
       whyGo: "Climb Frank Gehry's spiral staircase first: 138 steps wrapped in Douglas fir, twisting up through a glass roof to a view of the city. Then come back down to Level 2 for the Group of Seven, whose lakes and pines taught Canada what it looks like. Adults pay $30." },
-    chinatown: { x: 360, y: 300, name: "Chinatown", cats: ["food"], dwell: 45,
+    chinatown: { at: [43.6571, -79.3993], tag: "Chinatown", side: "t", name: "Chinatown", cats: ["food"], dwell: 45,
       street: "Spadina Ave", says: ["have dumplings in ", "Chinatown"],
       address: "Mother's Dumplings, 421 Spadina Ave",
       hours: "Daily from 11:30, weekends from 11:15, until 10",
       link: "https://guide.michelin.com/ca/en/ontario/toronto/restaurant/mother-s-dumplings",
       whyGo: "Time your lunch for Spadina Avenue. At Mother's Dumplings, which began in 2005 as an eight-table room around the corner, you can have them boiled or steamed. Order one of each and share." },
-    kensington: { x: 292, y: 268, name: "Kensington Market", cats: ["food", "shopping"], dwell: 40,
+    kensington: { at: [43.6532, -79.40035], tag: "Kensington", side: "l", name: "Kensington Market", cats: ["food", "shopping"], dwell: 40,
       street: "Kensington Ave", says: ["get lost in ", "Kensington Market"],
       address: "Start at 14 Kensington Ave",
       hours: "Streets always open. Courage My Love Mon to Sat 11:30 to 6, Sun 1 to 5",
       link: "https://couragemylovetoronto.com/visit",
       whyGo: "Start at Courage My Love, the family-run vintage shop that has been here since 1975, then let yourself get lost in the few blocks around it. If you're here on the last Sunday of a summer month, look for Pedestrian Sunday, when the cars go and the street performers arrive." },
-    bellwoods: { x: 178, y: 358, name: "Trinity Bellwoods Park", cats: ["outdoors"], dwell: 25,
+    bellwoods: { at: [43.6454, -79.41319], tag: "Bellwoods", side: "t", name: "Trinity Bellwoods Park", cats: ["outdoors"], dwell: 25,
       street: "Strachan Ave", says: ["look for white squirrels in ", "Trinity Bellwoods"],
       address: "The stone gates, Queen St W at Strachan Ave",
       hours: "Open every day, free",
       link: "https://trinitybellwoods.ca/nature-and-park-history/",
       whyGo: "Go in through the old Trinity College gates, restored in 2007 and still the spot where the neighbourhood says to meet. Then slow down for a while. Watch the trees south of the recreation centre, where the park's white squirrels live." },
-    queenwest: { x: 248, y: 400, name: "West Queen West", cats: ["shopping"], dwell: 35,
+    queenwest: { at: [43.6467, -79.4056], tag: "Queen West", side: "b", name: "West Queen West", cats: ["shopping"], dwell: 35,
       street: "Queen St W", says: ["flip through records on ", "West Queen West"],
       address: "Resolute Records, 703A Queen St W",
       hours: "Shops set their own hours. Resolute Records Wed to Sun from noon",
@@ -261,21 +266,21 @@
   };
 
   // Metres on foot between every pair of stops, along real streets.
-  // Measured with the OpenStreetMap walking router on 2026-12-28. Rows and columns follow WALK_ORDER.
+  // Measured with the OpenStreetMap walking router on 2026-12-29. Rows and columns follow WALK_ORDER.
   var WALK_ORDER = ["union", "stl", "distillery", "sugar", "harbour", "cntower", "graffiti", "ago", "chinatown", "kensington", "bellwoods", "queenwest"];
   var WALK = [
-    [0, 880, 1900, 1480, 990, 850, 1940, 1760, 2650, 2410, 2920, 2570],
-    [880, 0, 1100, 790, 1700, 1690, 2620, 2400, 3290, 3060, 3650, 3260],
-    [1900, 1100, 0, 1300, 2550, 2710, 3640, 3420, 4310, 4070, 4680, 4280],
-    [1480, 790, 1300, 0, 1400, 1970, 3350, 3130, 4020, 3780, 4380, 3990],
-    [990, 1700, 2550, 1400, 0, 860, 2250, 2210, 3030, 2770, 3140, 2850],
-    [850, 1690, 2710, 1970, 860, 0, 1500, 1550, 2280, 2020, 2410, 2130],
-    [1940, 2620, 3640, 3350, 2250, 1500, 0, 1180, 1240, 750, 1040, 640],
-    [1760, 2400, 3420, 3130, 2210, 1550, 1180, 0, 910, 670, 2080, 1690],
-    [2650, 3290, 4310, 4020, 3030, 2280, 1240, 910, 0, 580, 2110, 1720],
-    [2410, 3060, 4070, 3780, 2770, 2020, 750, 670, 580, 0, 1560, 1160],
-    [2920, 3650, 4680, 4380, 3140, 2410, 1040, 2080, 2110, 1560, 0, 400],
-    [2570, 3260, 4280, 3990, 2850, 2130, 640, 1690, 1720, 1160, 400, 0]
+    [0, 860, 1970, 1550, 1000, 810, 1810, 1730, 2590, 2390, 3080, 2470],
+    [860, 0, 1200, 860, 1730, 1630, 2500, 2360, 3250, 3040, 3800, 3170],
+    [1970, 1200, 0, 1360, 2600, 2740, 3630, 3460, 4340, 4140, 4940, 4290],
+    [1550, 860, 1360, 0, 1450, 1980, 3310, 3160, 4050, 3840, 4610, 3970],
+    [1000, 1730, 2600, 1450, 0, 700, 2100, 2150, 2960, 2730, 3270, 2740],
+    [810, 1630, 2740, 1980, 700, 0, 1560, 1700, 2410, 2190, 2740, 2220],
+    [1810, 2500, 3630, 3310, 2100, 1560, 0, 1140, 1170, 850, 1320, 670],
+    [1730, 2360, 3460, 3160, 2150, 1700, 1140, 0, 890, 690, 2260, 1660],
+    [2590, 3250, 4340, 4050, 2960, 2410, 1170, 890, 0, 570, 2270, 1660],
+    [2390, 3040, 4140, 3840, 2730, 2190, 850, 690, 570, 0, 1730, 1120],
+    [3080, 3800, 4940, 4610, 3270, 2740, 1320, 2260, 2270, 1730, 0, 650],
+    [2470, 3170, 4290, 3970, 2740, 2220, 670, 1660, 1660, 1120, 650, 0]
   ];
   var METRES_PER_MIN = 75; // 4.5 km/h, an easy pace
 
@@ -302,17 +307,168 @@
     return n;
   }
 
-  /* ---------- static map background ---------- */
-  function drawBase() {
-    // streets — loose downtown grid
-    [120, 200, 292, 360, 420, 480, 540, 610, 690, 770].forEach(function (x) {
-      el("line", { x1: x, y1: 200, x2: x + 8, y2: 590, class: "street" + (x === 360 || x === 540 ? " main" : "") });
-    });
-    [268, 330, 400, 468, 520].forEach(function (y) {
-      el("line", { x1: 100, y1: y, x2: 820, y2: y - 6, class: "street" + (y === 400 || y === 520 ? " main" : "") });
-    });
-    // lake
-    el("path", { d: "M100,606 C180,588 320,600 470,596 C640,592 800,604 820,592 L820,620 L100,620 Z", fill: "#7fb0ff" });
+  /* ---------- the map ---------- */
+  // Real shapes from OpenStreetMap, stored as encoded polylines (latitude and longitude, five decimals).
+  // LEGS are the streets walked between two stops. A frame is north, west, south, east.
+  var MAP = {
+    frames: {"half": [43.6549, -79.3905, 43.6318, -79.3525], "day": [43.6612, -79.4195, 43.6292, -79.3655]},
+    names: {
+      half: [["Yonge", 43.653, -79.37952, -107], ["University", 43.652, -79.38727, -107], ["Jarvis", 43.6533, -79.37303, -106], ["Queen", 43.65139, -79.384, -17], ["Front", 43.65089, -79.3656, -17], ["Queens Quay", 43.6419, -79.3748, -26, 30], ["Toronto Harbour", 43.6378, -79.368, 0], ["Ward's Island", 43.6326, -79.3577, 0]],
+      day: [["Yonge", 43.659, -79.3821, -109], ["University", 43.6583, -79.38994, -107], ["Jarvis", 43.6586, -79.37516, -106], ["Spadina", 43.6394, -79.39244, -106], ["Bathurst", 43.6578, -79.40826, -106], ["Queen", 43.65107, -79.3855, -17], ["Dundas", 43.65028, -79.416, -16], ["Front", 43.64098, -79.4005, -20], ["Queens Quay", 43.64271, -79.3725, -26], ["Toronto Harbour", 43.6345, -79.376, 0], ["Island airport", 43.6303, -79.3925, 0]]
+    },
+    water: [
+      "gohiGnwvcN~ByHWoCYMk@}AqAqNd@gA}AiPs@i@e@wF|CLDfA|@?VjBx@l@@`A^j@k@vCoA~DSLLnAVE`@l@L?RKt@iB~@Yd@VXbB?f@WS]eBSCqArAy@`CLtAMFT|B`ACr@hAhAXCnRSJo@oAe@LWj@HpBgD?",
+      "efhiGfxtcNuBR]w@]yCo@Mi@\\eEn@NbBo@BMgAaBeDqGc@j@mKkBcSaDmJbGeGxGjOp@Vo@vEp@yE?_@j@mBsNc\\SEm@`@M]h@y@iEwJuIhHUiElFgEWaByCyHWeEPfExC~HwDzCg@Y_A}S{Ab@_@oCjBo@Y{GyC|@Ss@u@THx@}@V[sCx@YNv@t@UGy@tDiAa@iImErAYkB~E{Ag@kLwFfBa@sChGqBkAgXeIdCGUTOOm@l@}@xEmC_@qAuAt@eAaENWc@DIg@xA{@_CwIy@^CUn@o@eAd@g@sBr@a@CKq@`@Su@p@c@EMuAn@EQPc@i@ZCz@eDjBm@kCdHcEgKs_@}F~Cy@eDxFgDyO}k@yEnCy@eCpEsDkSwn@dC?Pj@g@`@hHjThB|Dp@ORh@p@ZNfAIvAv@bBhAn@vAMPi@H@AZ|@o@Da@Xt@do@kf@jS?cFdGfBfC|@|DIbA\\b@El@y@\\XzBZ`BfAv@`@@t@f@\\c@hBJt@`@\\p@[^Ih@f@UAdAH@f@wDdCApCqCrCa@dAt@?hDoCc@e@LaB`COIw@~AlA~BpGfH?hsD{E`AoAuBmAaIuG~BwC|CjC_Cx@zCUtB^jArAbIAjBuCrCTj@}IdJ`DjHlAi@FNK\\i@t@~R~c@`D`FAtf@",
+      "cfhiGj`jcNgFeCQaGBsGhDDb@X^x@F`Q"
+    ],
+    parks: [
+      "kjiiGjmtcNGLg@i@eAmBg@uBg@uEc@kOJH@e@Og@tAwA`BvE|@\\jDsCZ|@jBbSq@xKwCEsBy@",
+      "sviiG|ercNpIgHz@lBq@h@K]JKYy@uHpGK]",
+      "wziiGdyqcNo@{KpAUz@pR]V_AwE",
+      "e`jiGvppcNXzB_AZgA}HbFyA\\hHc@LWcBwAj@",
+      "}hjiG`|scNpGcDj@nJV|LsDXaDcT",
+      "wijiGxoscNRcEg@aCd@aBtBlFTKNN?b@MLdBjFWPMUoBpA@t@a@f@s@}@IoALgB_@]",
+      "ykjiGv~qcNvFkB`@vAr@hIeF`BeA_Fa@wD",
+      "y|jiG`urcNLHp@|FeAZHt@{@T{@{HrBs@",
+      "cjliGvzucN}@uIl@OY{BrXeI\\DhBhOiAXd@|CsJnCSaByDhASeCODo@r@YvB]p@J|@qErAs@gFxA_@",
+      "ekliGrcvcNzDeAUrAX|BuCz@i@gE",
+      "y~liGxjqcNJk@c@oCnAa@Fc@nA_@PzAf@OJv@rCaAJv@aDbAb@`DyEnA]mC",
+      "eqjiGdgncNBe@UCKc@\\aCl@Yj@R`BiAo@n@BTx@_@~BvIcBdAg@sBg@VuCgA",
+      "exjiGjbpcNqAuKjHmBv@vE[LS`Am@WCVcA@ZdCUVA\\T`@c@xCaB}C",
+      "uckiG~llcN~ByAmCwKPGbEhOyFfDQMt@kAQs@^i@",
+      "{pliG|wmcNc@gBu@b@g@uEBy@TWfBk@Hr@dA[tAnKiCx@OoAKD",
+      "}hmiGtvicNeBcA_@eBDgAlBsB|I?dA~CEb@aBfBsAx@mAZgC[",
+      "_nmiGtmmcNkB_NFGbF}A^`DQD~@bImExA"
+    ],
+    minor: [
+      "aojiGnwvcNcA{I_@_Bo\\qqCsUegB",
+      "ifliGznncNwQctA_\\_q@uD_G",
+      "ktjiGlhncNkE~BkIlC",
+      "cekiGzpncN{JhDlJyCLO",
+      "cekiGzpncNcHjBqHrCi]tK_@\\c@dBa@Zmu@fUcDj@",
+      "omjiG||ncNoAbAmWlHsDhB_@A_c@|M",
+      "eukiG`kkcNk@k@oEcBsADkm@zRye@vN",
+      "emiiGxqtcNcd@`N_[pI"
+    ],
+    main: [
+      "mekiGnwvcNaf@{}D{`@c|C}P_oA",
+      "}gliGnwvcNoQqzADw@rBiGD_AcPupA?{A}@iHKaD{Hem@v@sIcF_`@}BaC_AeCIwEqSczA]yE",
+      "sqjiGxascN_Pg_AsHsk@gFmc@iAgDqA_B_HkQaHoUcLky@mC{P}DsZ",
+      "ujiiGz|rcNoEiKe@gBwCsEiB_IgAqK_Hqf@iFei@oGgXu^ayA",
+      "a_jiGreqcN_cCht@a@BYS_FhAo@hAmF`B",
+      "criiGnnrcN_B`F_Av@w|Cd~@",
+      "eyjiGtzmcNaExBcCh@uNdFweAn\\wRfHiFnA",
+      "ankiGxkocNu@nD}@hAyQzIaFrDk|@`Y",
+      "sekiG`wlcNeDfBqb@`NoeAf["
+    ]
+  };
+  var LEGS = {
+    "union-stl": "spkiGv_ocN}@gG^SiAyGoAuCaAgAuH{RiC{IPG",
+    "union-distillery": "spkiGv_ocN}@gG^KK}@x@Ss@gLQD?w@FEeBqFROkIuU}Isn@g@cAq@mFXQcCkOpAe@Ii@LE",
+    "union-sugar": "spkiGv_ocN}@gG^KK}@x@Ss@gLrRcGpCqBmBcIh@[gIu\\nC}DV^IN",
+    "union-harbour": "spkiGv_ocNjAtIdTsGdC`GxAnEpBk@pBgA@TlCq@Hr@",
+    "union-cntower": "spkiGv_ocN~@bIJPVCj@dGx@tFdH{BC]HDL|@c@p@n@nE?j@r@vAJt@^FCZ",
+    "union-graffiti": "spkiGv_ocNjAtIYN?f@m@jD_LvFH~@aDvA{G|E`Gld@bA|CYJfB|MI`DXnB_AVX~B",
+    "union-ago": "spkiGv_ocNjAtIYN?f@]bCWn@wKnFH~@aDvA{G|ERtAwC`An@dFeXrIE|@`@fD]Hz@hG",
+    "union-chinatown": "spkiGv_ocNjAtIYN?f@m@jD_LvFH~@aDvAuE|CeA~@RtAwC`An@dF]Jt@`GcLnDXpCE\\KDBNYh@Nb@@r@[t@w@LKt@DfAqQrF~AnMQH@XiFbB~@zHoDdAE_@",
+    "union-kensington": "spkiGv_ocNjAtIYN?f@m@jD_LvFH~@aDvAuE|CeA~@RtAwC`An@dF]Jt@`GcLnDXpCE\\KDBNYh@R`AOz@e@\\_@?Kt@DfAgEnA`Eb[_@JdAhI}Bp@Fb@",
+    "union-bellwoods": "spkiGv_ocNjAtIYN?f@Xt@r@fFjHvk@rCtQH?W~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMQDfDbXyA~CaCnDqGjFaEzBFZuB|@zBdR]JDL",
+    "union-queenwest": "spkiGv_ocNjAtIYN?f@m@jD_LvFH~@aDvAuE|CeA~@RtAwC`AbKvw@tJvx@PG",
+    "stl-distillery": "{eliGbhmcN?D@Ff@WE]ZME]lBm@aIok@e@w@X_@u@eFXQcCkOpAe@Ii@LE",
+    "stl-sugar": "{eliGbhmcN?D@Ff@WE]ZME]hCw@Gq@dToGzDyB_@}AnC}DV^IN",
+    "stl-harbour": "{eliGbhmcNf@KVTrAa@DZf@KjIpTjBbGPEPf@|GiB`EfJfBnFl@`ACr@J\\DGhAxCVxATGZn@bE`LpBk@pBgA@TlCq@Hr@",
+    "stl-cntower": "{eliGbhmcNQFhCzItHzR`AfAnAtChAxG|HcCnAhGv@`HGBtAlKID@nBTbBc@p@n@nE?j@r@vAJt@^FCZ",
+    "stl-graffiti": "{eliGbhmcNw@ZRv@}DvArM|bA[J`@|CIBCj@gA|@D^uB`AL|@gFxD`Gld@bA|CYJfB|MI`DXnB_AVX~B",
+    "stl-ago": "{eliGbhmcNw@ZSs@mEzAHr@s@dC{BbDj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzAdBbM",
+    "stl-chinatown": "{eliGbhmcNw@ZSs@mEzAHr@s@dC{BbDj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzAl@~E}DnAxAxLkDfA~AnMQH@XiFbB~@zHoDdAE_@",
+    "stl-kensington": "{eliGbhmcNw@ZSs@mEzAHr@s@dC{BbDj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzA`I`p@FCdAhI}Bp@Fb@",
+    "stl-bellwoods": "{eliGbhmcNw@ZRv@}DvAh\\dfCxOfrAkAvAyD~C}CtBoAf@FZuB|@zBdR]JDL",
+    "stl-queenwest": "{eliGbhmcNw@ZRv@}DvArM|bA[J`@|CIBCj@gA|@D^uB`AL|@gFxDRtAwC`AbKvw@tJvx@PG",
+    "distillery-sugar": "kmliG~yjcNMDHh@r@UP|@IpJRpAvKoD`@AbGpCNGrGfWdBc@rCvKl@c@Xd@LQV^IN",
+    "distillery-harbour": "kmliG~yjcNMDHh@r@UP|@IpJRpApJ_DJj@rB^tCdAr@hAfd@liBhAdFh@xEr@Ql@dGvA]Hr@",
+    "distillery-cntower": "kmliG~yjcNMDHh@qAd@bCjOYPp@lFf@bA|Irn@jItUSNdBpFGD?v@PEr@fLy@RJt@|HcCnAhGv@`HGBtAlKID@nBTbBc@p@n@nE?j@r@vAJt@^FCZ",
+    "distillery-graffiti": "kmliG~yjcNMDHh@qAd@@JUPnBrNiFbBj@vE_@LFj@kCz@dItl@]JR~As@dC{BbD~N~hAgFxD`Gld@bA|CYJfB|MI`DXnB_AVX~B",
+    "distillery-ago": "kmliG~yjcNMDHh@{JdDi@t@M?]\\C^eDpDFJKLN\\q@j@Lb@aFxAn@bEoExAFl@kBh@@l@_BdAK\\ZdC_@H`AjIHxIbCdR]JD\\bE~Zg@d@DXkA^DV}DnARbB{@|GPdBUv@fHdj@E|AdArHCzAdBbM",
+    "distillery-chinatown": "kmliG~yjcNMDHh@{JdDi@t@M?]\\C^eDpDFJKLN\\q@j@Lb@aFxAn@bEoExAFl@kBh@@l@iBxAXnC_@Hz@tGNnKbCdR]JD\\bE~Zg@d@DXkA^DV}DnARbB{@|GPdBUv@fHdj@E|AdArHCzAl@~E}DnAxAxLkDfA~AnMQH@XiFbB~@zHoDdAE_@",
+    "distillery-kensington": "kmliG~yjcNMDHh@{JdDi@t@M?]\\C^eDpDFJKLN\\q@j@Lb@aFxAn@bEoExAFl@kBh@@l@_BdAK\\ZdC_@H`AjIHxIbCdR]JD\\bE~Zg@d@DXkA^DV}DnARbB{@|GPdBUv@fHdj@E|AdArHCzA`I`p@FCdAhI}Bp@Fb@",
+    "distillery-bellwoods": "kmliG~yjcNMDHh@qAd@@JUPnBrNiFbBj@vE_@LFj@kCz@dItl@]JR~As@dC{BbD~N~hAgFxDRtAwC`AbOjkA]JhP|sA",
+    "distillery-queenwest": "kmliG~yjcNMDHh@qAd@@JUPnBrNiFbBj@vE_@LFj@kCz@dItl@]JR~As@dC{BbD~N~hAgFxDRtAwC`AbKvw@tJvx@PG",
+    "sugar-harbour": "_akiGnnlcNHOW_@oC|D|XbiAxAvNvA]Hr@",
+    "sugar-cntower": "_akiGnnlcNHOW_@oC|DfIt\\i@ZjCrKm@`@WdBo@r@xAtF@`@eM~DnAhGv@`HGBtAlKID@nBTbBc@p@n@nE?j@r@vAJt@^FCZ",
+    "sugar-graffiti": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdH_MhER~A]pAe@pA]TmAnB~N~hAgFxD`Gld@bA|CYJfB|MI`DXnB_AVX~B",
+    "sugar-ago": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdH_MhER~A]pAe@pA]TmAnBj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzAdBbM",
+    "sugar-chinatown": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdH_MhER~A]pAe@pA]TmAnBj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzAl@~E}DnAxAxLkDfA~AnMQH@XiFbB~@zHoDdAE_@",
+    "sugar-kensington": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdH_MhER~A]pAe@pA]TmAnBj@fEmKfDHh@a@L]h@OjASJA`@QXJt@wDfABN_@LBNqHzBRbB{@|GPdBUv@fHdj@E|AdArHCzA`I`p@FCdAhI}Bp@Fb@",
+    "sugar-bellwoods": "_akiGnnlcNHOW_@oC|DfIt\\i@ZlBbIqCpBsRbGr@fLy@RlCxSFnA_@j@@V|Ifr@rCtQH?W~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMQDfDbXyA~CaCnDqGjFaEzBFZuB|@zBdR]JDL",
+    "sugar-queenwest": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdH_MhER~A]pAe@pA]TmAnB~N~hAgFxDRtAwC`AbKvw@tJvx@PG",
+    "harbour-cntower": "cfjiGnmocNIs@mCp@AUqBfAmBj@Tp@]H^x@HbA]l@}@l@aBfDObBVpBkA`AMOg@DoAc@CZ",
+    "harbour-graffiti": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBRfCkAzOF`CP`AqTlHiVhHE~CXnB_AVX~B",
+    "harbour-ago": "cfjiGnmocNIs@mCp@AUqBfAcMdDsq@pTn@dFeXrIE|@`@fD]Hz@hG",
+    "harbour-chinatown": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBRfCkAzOF`CP`AGJgCn@wPxFunA|^E_@",
+    "harbour-kensington": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBRfCkAzOF`CP`AGJok@hQE|Ai^pKdAhI}Bp@Fb@",
+    "harbour-bellwoods": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBPbBkAbRH|Af@hDgLhDW~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMQDfDbXyA~CaCnDqGjFaEzBFZuB|@zBdR]JDL",
+    "harbour-queenwest": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBPbBkAbRH|Af@hDgLhDW~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMmVrHJv@iCt@GNx@bHPG",
+    "cntower-graffiti": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@[`Aa@ZDr@[d@nA~IgGjBDj@_HxBj@pEcF~Av@bGsFdBE~CXnB_AVX~B",
+    "cntower-ago": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@_@\\kb@rM{RjF@r@Md@e@\\_@?Kt@DfAcFzAe@uE",
+    "cntower-chinatown": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@_@\\kb@rM{RjF@r@Md@e@\\_@?Kt@DfAqQrF~AnMQH@XiFbB~@zHoDdAE_@",
+    "cntower-kensington": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@[`Aa@ZDr@[d@nA~IgGjBDj@_HxBj@pEcF~Av@bGsFdBAzAi^pKdAhI}Bp@Fb@",
+    "cntower-bellwoods": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@_@jA]PDr@[d@xAnKg@NfCfPH?W~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMQDfDbXyA~CaCnDqGjFaEzBFZuB|@zBdR]JDL",
+    "cntower-queenwest": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@_@jA]PDr@[d@xAnKg@NfCfPH?W~@YtEBdBTnBeBh@p@`GKBDXp@tF_@LANvAtMmVrHJv@iCt@GNx@bHPG",
+    "graffiti-ago": "e_liG~krcNBP{@V_A}HoLjDQsA{DjAsA{IOF{AeL{DfAIg@[Je@uE",
+    "graffiti-chinatown": "e_liG~krcNBP{@V_A}Hec@lMQqA_OjEE_@",
+    "graffiti-kensington": "e_liG~krcNBP{@Vx@xGa@NoQjFuEf@BP[Hu@sF}Bp@Fb@",
+    "graffiti-bellwoods": "e_liG~krcNBP{@Vx@xG]JhP|sA",
+    "graffiti-queenwest": "e_liG~krcNBP{@VnH|m@PG",
+    "ago-chinatown": "cemiGjkqcNd@tEmJvC~AnMQH@XiFbB~@zHoDdAE_@",
+    "ago-kensington": "cemiGjkqcNzE|a@FCdAhI}Bp@Fb@",
+    "ago-bellwoods": "cemiGjkqcNd@tEZKfL`~@fCu@z@j@xD~EbDcAz@xGTGl@vEtAMvEoApGvh@",
+    "ago-queenwest": "cemiGjkqcNd@tEZKfL`~@fCu@z@j@xD~EbDcAHl@xH_Ch@?z@nHPG",
+    "chinatown-kensington": "{wmiGrtrcND^zFgBPrAfCs@~@fIfHqBFb@",
+    "chinatown-bellwoods": "{wmiGrtrcND^pEuAPrAN?NpANBdBlNlGkBBZLEp@z@Pv@f@p@xFyAz@jHfCu@z@j@xD~EbDcAz@xGTGl@vEtAMvEoApGvh@",
+    "chinatown-queenwest": "{wmiGrtrcND^pEuAPrAN?NpANBdBlNlGkBBZLEp@z@Pv@f@p@xFyAz@jHfCu@z@j@xD~EbDcAHl@xH_Ch@?z@nHPG",
+    "kensington-bellwoods": "o_miGd{rcNGc@|Bq@dBfN\\Kz@jHfCu@z@j@xD~EbDcAz@xGTGl@vEtAMvEoApGvh@",
+    "kensington-queenwest": "o_miGd{rcNGc@|Bq@dBfN\\Kz@jHfCu@z@j@xD~EbDcAHl@xH_Ch@?z@nHPG",
+    "bellwoods-queenwest": "wnkiGlkucNqGwh@ZK_@aDPG"
+  };
+
+  var MAP_W = 670;
+  function frame() {
+    var f = MAP.frames[state.trip], squeeze = Math.cos((f[0] + f[2]) / 2 * Math.PI / 180); // a degree east is shorter than a degree north
+    var k = MAP_W / ((f[3] - f[1]) * squeeze);
+    return { h: Math.round((f[0] - f[2]) * k), k: k, xy: function (lat, lon) { return [(lon - f[1]) * squeeze * k, (f[0] - lat) * k]; } };
+  }
+  function decode(line) {
+    var out = [], now = [0, 0], i = 0, n = 0;
+    while (i < line.length) {
+      var v = 0, shift = 0, b;
+      do { b = line.charCodeAt(i++) - 63; v |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      now[n % 2] += v & 1 ? ~(v >> 1) : v >> 1;
+      if (n++ % 2) out.push([now[0] / 1e5, now[1] / 1e5]);
+    }
+    return out;
+  }
+  function pathOf(points, f) {
+    return "M" + points.map(function (p) { return f.xy(p[0], p[1]).map(function (v) { return v.toFixed(1); }).join(","); }).join("L");
+  }
+  function shapes(lines, f, end) { return lines.map(function (l) { return pathOf(decode(l), f) + end; }).join(""); }
+  function legLine(a, b) { // stored once per pair, so the way back is the same line reversed
+    return LEGS[a + "-" + b] ? decode(LEGS[a + "-" + b]) : decode(LEGS[b + "-" + a]).reverse();
+  }
+
+  var drawn = null;
+  function drawBase(f) {
+    if (drawn === state.trip) return;
+    drawn = state.trip;
+    svg.textContent = "";
+    svg.setAttribute("viewBox", "0 0 " + MAP_W + " " + f.h);
+    el("path", { d: shapes(MAP.parks, f, "Z"), class: "park" });
+    el("path", { d: shapes(MAP.water, f, "Z"), class: "water" });
+    el("path", { d: shapes(MAP.minor, f, ""), class: "street" });
+    el("path", { d: shapes(MAP.main, f, ""), class: "street main" });
+    // scale bar: 500 metres, bottom left, over the lake
+    var len = 500 / 111195 * f.k, y = f.h - 22;
+    el("path", { d: "M24," + (y - 9) + "v9h" + len.toFixed(1) + "v-9", class: "scale" });
+    el("text", { x: 24, y: y - 18, class: "name" }).textContent = "500 m, " + Math.round(500 / METRES_PER_MIN) + " min";
   }
 
   /* ---------- dynamic layer ---------- */
@@ -367,27 +523,35 @@
   function render() {
     var route = activeRoute();
     if (route.indexOf(state.sel) < 0) state.sel = null;
-    var tt = computeTimes(route);
+    var tt = computeTimes(route), f = frame();
 
+    drawBase(f);
     if (dyn) dyn.remove();
     dyn = el("g", {});
 
-    // route path (closed loop)
+    // the walk itself, street by street, back to where it started
     if (route.length > 1) {
-      var d = route.map(function (id, i) {
-        return (i === 0 ? "M" : "L") + STOPS[id].x + "," + STOPS[id].y;
-      }).join(" ") + " Z";
-      el("path", { d: d, class: "route" }, dyn);
+      el("path", { d: route.map(function (id, i) {
+        return pathOf(legLine(id, route[(i + 1) % route.length]), f);
+      }).join(""), class: "route" }, dyn);
     }
+
+    MAP.names[state.trip].forEach(function (n) {
+      var p = f.xy(n[1], n[2]);
+      el("text", { class: "name", transform: "translate(" + p[0].toFixed(1) + "," + p[1].toFixed(1) + ") rotate(" + n[3] + ")", y: 8 + (n[4] || 0), "text-anchor": "middle" }, dyn).textContent = n[0];
+    });
 
     // pins
     route.forEach(function (id, i) {
       var s = STOPS[id];
+      var at = f.xy(s.at[0], s.at[1]), x = at[0], y = at[1];
       var g = el("g", { class: "pin" + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
-      g.setAttribute("aria-label", s.name);
-      el("circle", { cx: s.x, cy: s.y, r: 23 }, g);
-      var t = el("text", { x: s.x, y: s.y + 9 }, g);
-      t.textContent = id === "union" ? "U" : String(i);
+      g.setAttribute("aria-label", (id === "union" ? "" : "Stop " + i + ", ") + s.name);
+      var side = s.side.length > 1 ? s.side[state.trip === "half" ? 0 : 1] : s.side;
+      var tag = side === "t" ? [0, -34, "middle"] : side === "b" ? [0, 48, "middle"] : side === "l" ? [-33, 8, "end"] : [33, 8, "start"];
+      el("text", { x: x + tag[0], y: y + tag[1], "text-anchor": tag[2], class: "tag" }, g).textContent = s.tag;
+      el("circle", { cx: x, cy: y, r: 25 }, g);
+      el("text", { x: x, y: y + 9, class: "num" }, g).textContent = id === "union" ? "U" : String(i);
       g.addEventListener("click", function () { visit(id); });
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(id); } });
     });
@@ -451,7 +615,7 @@
       return "<li>" +
         '<div class="step" id="step-' + id + '" tabindex="-1">' +
         '<button class="sign" data-stop="' + id + '" aria-expanded="' + open + '" aria-controls="info-' + id + '">' +
-        '<span class="band"><span>' + s.name + "</span><span>" + fmt(tt.times[id]) + "</span></span>" +
+        '<span class="band"><span>' + (home ? "" : i + ". ") + s.name + "</span><span>" + fmt(tt.times[id]) + "</span></span>" +
         '<span class="street-name">' + s.street + "</span></button>" +
         '<div class="info" id="info-' + id + '"' + (open ? "" : " hidden") + ">" +
         '<div class="card"><h3>' + s.name + "</h3>" +
@@ -555,7 +719,6 @@
   });
 
   limitStarts();
-  drawBase();
   render();
 })();
 </script>
