@@ -674,7 +674,8 @@
     }
     route.forEach(function (id, i) {
       var s = STOPS[id], x = pins[i][0], y = pins[i][1];
-      var g = el("g", { class: "pin" + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
+      var g = el("g", { class: "pin" + (id === state.sel ? " sel" : "") }, dyn), opens = route.length > 1; // with nothing chosen there is no sign to open
+      if (opens) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); } else { g.setAttribute("role", "img"); g.style.cursor = "default"; }
       g.setAttribute("aria-label", (id === "union" ? "" : "Stop " + i + ", ") + s.name);
       var tag = el("text", { class: "tag" }, g);
       tag.textContent = s.tag;
@@ -693,6 +694,7 @@
       tag.setAttribute("y", best[4]);
       el("circle", { cx: x, cy: y, r: 25 }, g);
       el("text", { x: x, y: y + 9, class: "num" }, g).textContent = id === "union" ? "U" : String(i);
+      if (!opens) return;
       g.addEventListener("click", function () { visit(id); });
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(id); } });
     });
