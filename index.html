@@ -33,7 +33,7 @@
   /* ---------- the day, as a paragraph ---------- */
   .day {
     background: var(--sky); font-family: Fraunces, Georgia, serif; font-weight: 400;
-    padding: 24px 24px 0; display: flex; flex-direction: column; min-height: calc(100vh - 50px); min-height: calc(100svh - 50px);
+    padding: 24px 24px 0; display: flex; flex-direction: column; min-height: calc(100vh - 116px); min-height: calc(100svh - 116px);
   }
   .mark { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
   .mark small { font-size: inherit; font-weight: 400; margin-left: 10px; }
@@ -43,6 +43,7 @@
     text-decoration: underline; text-decoration-color: var(--thread);
     text-decoration-thickness: .115em; text-underline-offset: .15em; text-decoration-skip-ink: none;
   }
+  .hold { white-space: nowrap; }
   @media (hover: hover) { .word:not(.sel):hover { color: #b93c12; } }
   .word.sel { background: var(--sun); box-shadow: 0 0 0 .1em var(--sun); }
   select.word { -webkit-appearance: none; appearance: none; font-family: inherit; field-sizing: content; }
@@ -52,9 +53,14 @@
   .asks button { padding: 5px 0; }
   .asks button[aria-pressed="false"] { text-decoration: none; opacity: .72; }
   .likes button[aria-pressed="false"] { text-decoration: line-through; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; }
-  .have {
+  .bar {
     position: sticky; bottom: 0; z-index: 5; background: var(--sky);
-    border-top: 2px solid var(--ink); padding: 9px 24px calc(9px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--ink); padding: 9px 24px calc(14px + env(safe-area-inset-bottom));
+  }
+  .go { margin-top: 9px; }
+  .go:empty { display: none; }
+  .go .btn { min-height: 52px; }
+  .have {
     font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 21px;
   }
 
@@ -134,12 +140,15 @@
 
   /* ---------- wide: the paragraph stays put beside the signs ---------- */
   @media (min-width: 700px) and (min-height: 600px) { .para { font-size: 44px; } }
-  @media (min-width: 1100px) and (min-height: 680px) {
+  @media (min-width: 1100px) and (min-height: 720px) {
     .page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(430px, 1fr); }
     .left { background: var(--sky); }
     .day { min-height: auto; padding: 36px 48px 0; }
     .para { font-size: clamp(28px, min(3.05vw, 4.2vh), 52px); line-height: 1.24; margin: 28px 0 24px; max-width: 24em; }
-    .have { position: static; margin: 0 48px; padding: 12px 0 24px; }
+    .bar { margin: 0 48px; padding: 12px 0 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
+    .go { margin: 0; }
+    .go .btn { padding-right: 20px; gap: 20px; }
+    .open-loop { display: none; } /* the same button is in the bar, always in view */
     .asks p, .have { font-size: 22px; }
     .walk { padding: 40px 36px; }
     .to-day { display: none; }
@@ -147,6 +156,11 @@
     footer { grid-template-columns: 1fr auto; gap: 40px; padding: 20px 48px; }
     .stay-put { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; }
     .stay-put .day { flex: 1; }
+  }
+  @media (min-width: 1100px) and (min-height: 720px) and (max-height: 780px) {
+    .day { padding-top: 26px; }
+    .para { font-size: clamp(24px, min(2.7vw, 3.8vh), 30px); margin: 18px 0 16px; }
+    .bar { padding: 8px 0 16px; }
   }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -164,9 +178,12 @@
           <button class="word" data-cat="outdoors" aria-pressed="true">the outdoors</button>.</p>
       </div>
     </section>
+    <div class="bar">
     <p class="have" id="tripPills" role="group" aria-label="Trip length">I have
       <button class="word" data-trip="day" aria-pressed="true">a full day</button> or
       <button class="word" data-trip="half" aria-pressed="false">half a day</button> here.</p>
+    <p class="go" id="go"></p>
+    </div>
   </div></div>
 
   <main class="walk">
@@ -198,8 +215,8 @@
       hours: "Open every day",
       link: "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/union-station/",
       whyGo: "You start and finish under the Great Hall's vaulted ceiling. Look up at the stone just below it: the names carved there are the Canadian cities you could once reach by train from this room. If you're carrying luggage, BagsAway in the indoor SkyWalk, by the UP Express, will store it." },
-    stl: { at: [43.6491, -79.3717], tag: "Market", side: "tb", name: "St. Lawrence Market", cats: ["food"], dwell: 40,
-      street: "Front St E", says: ["eat breakfast at ", "St. Lawrence Market"],
+    stl: { at: [43.6491, -79.3717], tag: "Market", side: "tb", name: "St. Lawrence Market", cats: ["food", "shopping"], dwell: 40,
+      street: "Front St E", says: ["eat breakfast at ", "St. Lawrence Market"], notFood: "browse the counters at ",
       address: "93 Front St E",
       hours: "Tue to Fri 9 to 7, Sat 7 to 5, Sun 10 to 5. Closed Mon",
       link: "https://www.stlawrencemarket.com/pages/hours_parking/",
@@ -217,7 +234,7 @@
       link: "https://www.waterfrontoronto.ca/our-projects/canadas-sugar-beach",
       whyGo: "You get 36 candy-pink umbrellas on a strip of sand, looking straight at a working sugar refinery. In summer, freighters tie up in the slip beside you to unload for Redpath. It shouldn't work as a beach, and then you sit down and it does." },
     harbour: { at: [43.6389, -79.3828], tag: "Harbourfront", side: "b", name: "Harbourfront Centre", cats: ["outdoors", "culture"], dwell: 30,
-      street: "Queens Quay W", says: ["finish by the lake at ", "Harbourfront"],
+      street: "Queens Quay W", says: ["look out over the lake at ", "Harbourfront"], atEnd: "finish by the lake at ",
       address: "235 Queens Quay W",
       hours: "Building Tue to Sun 10 to 7. Rink daily from 10 in winter. Power Plant gallery Wed to Sun 11 to 6",
       link: "https://harbourfrontcentre.com/program/skate/",
@@ -263,34 +280,94 @@
       address: "Resolute Records, 703A Queen St W",
       hours: "Shops set their own hours. Resolute Records Wed to Sun from noon",
       link: "https://resoluterecords.ca/",
-      whyGo: "You could browse this strip for two kilometres, but the stretch between the park and Bathurst Street is on your way. Stop at Resolute Records, a new-vinyl shop that puts out fresh arrivals every Friday, and see what's in the window next door." }
+      whyGo: "You could browse this strip for two kilometres, but the stretch between the park and Bathurst Street is on your way. Stop at Resolute Records, a new-vinyl shop that puts out fresh arrivals every Friday, and see what's in the window next door." },
+    cityhall: { at: [43.65245, -79.38355], tag: "City Hall", side: "t", name: "Nathan Phillips Square", cats: ["outdoors", "culture"], dwell: 25,
+      street: "Queen St W", says: ["find a piece of the Berlin Wall at ", "City Hall"],
+      address: "100 Queen St W",
+      hours: "Open every day, free. Rink daily 10 to 10 in winter",
+      link: "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/city-squares/nathan-phillips-square/whats-there-at-nathan-phillips-square/",
+      whyGo: "Find the middle one of the three concrete arches and look at its south foot: the slab set there is a piece of the Berlin Wall. The pool under the arches is a rink in winter, free if you bring your skates and $15 if you rent them. The TORONTO sign is three metres tall, so step well back for your photo." },
+    musicgarden: { at: [43.63697, -79.39445], tag: "Music Garden", side: "b", name: "Toronto Music Garden", cats: ["outdoors", "culture"], dwell: 20,
+      street: "Queens Quay W", says: ["walk through a Bach suite in the ", "Music Garden"],
+      address: "479 Queens Quay W",
+      hours: "Open every day, free",
+      link: "https://www.destinationtoronto.com/outdoor-and-recreation/parks-and-green-spaces/toronto-music-garden-4696",
+      whyGo: "You're walking through a piece of music. The cellist Yo-Yo Ma and the designer Julie Moir Messervy turned Bach's first cello suite into six small gardens, one for each movement. The birch wood is the Allemande. Sit on the wide steps of the last one, the Gigue, and you're facing the harbour." },
+    well: { at: [43.64296, -79.3965], tag: "The Well", side: "l", name: "The Well", cats: ["food", "shopping"], dwell: 40,
+      street: "Front St W", says: ["eat your way around ", "The Well"], notFood: "shop under the glass canopy at ",
+      address: "486 Front St W",
+      hours: "Food hall daily 7:30 to 11. Shops daily 11 to 7",
+      link: "https://thewelltoronto.com/services/hours/",
+      whyGo: "You're on the block where The Globe and Mail used to be printed. Now the shops run under a rippling canopy of nearly 2,000 glass panes, and the food hall, Wellington Market, is downstairs. Order two small things from two different counters instead of one big one." }
   };
 
   // Metres on foot between every pair of stops, along real streets.
-  // Measured with the OpenStreetMap walking router on 2026-12-29. Rows and columns follow WALK_ORDER.
-  var WALK_ORDER = ["union", "stl", "distillery", "sugar", "harbour", "cntower", "graffiti", "ago", "chinatown", "kensington", "bellwoods", "queenwest"];
+  // Measured with the OpenStreetMap walking router on 2026-12-29 and 30. Rows and columns follow WALK_ORDER.
+  var WALK_ORDER = ["union", "stl", "distillery", "sugar", "harbour", "cntower", "graffiti", "ago", "chinatown", "kensington", "bellwoods", "queenwest", "cityhall", "musicgarden", "well"];
   var WALK = [
-    [0, 860, 1970, 1550, 1000, 810, 1810, 1730, 2590, 2390, 3080, 2470],
-    [860, 0, 1200, 860, 1730, 1630, 2500, 2360, 3250, 3040, 3800, 3170],
-    [1970, 1200, 0, 1360, 2600, 2740, 3630, 3460, 4340, 4140, 4940, 4290],
-    [1550, 860, 1360, 0, 1450, 1980, 3310, 3160, 4050, 3840, 4610, 3970],
-    [1000, 1730, 2600, 1450, 0, 700, 2100, 2150, 2960, 2730, 3270, 2740],
-    [810, 1630, 2740, 1980, 700, 0, 1560, 1700, 2410, 2190, 2740, 2220],
-    [1810, 2500, 3630, 3310, 2100, 1560, 0, 1140, 1170, 850, 1320, 670],
-    [1730, 2360, 3460, 3160, 2150, 1700, 1140, 0, 890, 690, 2260, 1660],
-    [2590, 3250, 4340, 4050, 2960, 2410, 1170, 890, 0, 570, 2270, 1660],
-    [2390, 3040, 4140, 3840, 2730, 2190, 850, 690, 570, 0, 1730, 1120],
-    [3080, 3800, 4940, 4610, 3270, 2740, 1320, 2260, 2270, 1730, 0, 650],
-    [2470, 3170, 4290, 3970, 2740, 2220, 670, 1660, 1660, 1120, 650, 0]
+    [0, 860, 1970, 1550, 1000, 810, 1810, 1730, 2590, 2390, 3080, 2470, 1050, 1920, 1370],
+    [860, 0, 1200, 860, 1730, 1630, 2500, 2360, 3250, 3040, 3800, 3170, 1440, 2680, 2200],
+    [1970, 1200, 0, 1360, 2600, 2740, 3630, 3460, 4340, 4140, 4940, 4290, 2560, 3560, 3310],
+    [1550, 860, 1360, 0, 1450, 1980, 3310, 3160, 4050, 3840, 4610, 3970, 2240, 2420, 2900],
+    [1000, 1730, 2600, 1450, 0, 700, 2100, 2150, 2960, 2730, 3270, 2740, 1760, 1070, 1550],
+    [810, 1630, 2740, 1980, 700, 0, 1560, 1700, 2410, 2190, 2740, 2220, 1540, 1180, 1030],
+    [1810, 2500, 3630, 3310, 2100, 1560, 0, 1140, 1170, 850, 1320, 670, 1390, 1620, 880],
+    [1730, 2360, 3460, 3160, 2150, 1700, 1140, 0, 890, 690, 2260, 1660, 990, 2460, 1740],
+    [2590, 3250, 4340, 4050, 2960, 2410, 1170, 890, 0, 570, 2270, 1660, 1870, 2530, 1790],
+    [2390, 3040, 4140, 3840, 2730, 2190, 850, 690, 570, 0, 1730, 1120, 1670, 2250, 1500],
+    [3080, 3800, 4940, 4610, 3270, 2740, 1320, 2260, 2270, 1730, 0, 650, 2590, 2320, 1720],
+    [2470, 3170, 4290, 3970, 2740, 2220, 670, 1660, 1660, 1120, 650, 0, 1980, 1850, 1190],
+    [1050, 1440, 2560, 2240, 1760, 1540, 1390, 990, 1870, 1670, 2590, 1980, 0, 2650, 1970],
+    [1920, 2680, 3560, 2420, 1070, 1180, 1620, 2460, 2530, 2250, 2320, 1850, 2650, 0, 1050],
+    [1370, 2200, 3310, 2900, 1550, 1030, 880, 1740, 1790, 1500, 1720, 1190, 1970, 1050, 0]
   ];
   var METRES_PER_MIN = 75; // 4.5 km/h, an easy pace
 
-  var TRIPS = {
-    half: { label: "Half day: the old town and the lake", route: ["union", "stl", "distillery", "sugar", "harbour"] },
-    day:  { label: "Full day: the market, the art and the west side", route: ["union", "stl", "ago", "chinatown", "kensington", "bellwoods", "queenwest", "graffiti", "cntower", "harbour"] }
+  // One loop for every mix of interests: f food, c culture, s shopping, o the outdoors.
+  // A number is a longer stay than usual, in minutes. Each loop was checked at every start time on offer:
+  // no place is reached before it opens or left after it closes, half days end within 4.5 hours, full days within 9.
+  // Nine stops is the most a Google Maps link can hold.
+  var LOOPS = {
+    half: {
+      f:    "stl 70, chinatown, kensington",
+      c:    "cityhall 35, ago, graffiti, cntower",
+      s:    "stl 45, distillery 65, well 45",
+      o:    "cityhall 35, sugar 35, harbour 45, musicgarden 25",
+      fc:   "stl, cityhall, ago, kensington",
+      fs:   "stl 70, kensington, well",
+      fo:   "stl, sugar, harbour, musicgarden, well",
+      cs:   "cityhall 35, ago, kensington, well",
+      co:   "cityhall, graffiti, musicgarden, harbour, cntower",
+      so:   "stl 45, distillery 65, sugar, harbour",
+      fcs:  "stl 45, cityhall 30, graffiti, queenwest, well",
+      fco:  "stl, sugar, harbour, musicgarden, cntower",
+      fso:  "stl 45, cityhall, kensington, well",
+      cso:  "cityhall, graffiti, well, musicgarden, cntower",
+      fcso: "stl, distillery, sugar, harbour"
+    },
+    day: {
+      f:    "stl 75, chinatown 70, kensington 90, well 75",
+      c:    "cityhall 40, ago 115, graffiti 30, musicgarden 30, harbour 50, cntower 75",
+      s:    "stl 55, distillery 85, kensington 60, queenwest 50, well 55",
+      o:    "sugar 40, cityhall 45, bellwoods 45, musicgarden 35, harbour 60",
+      fc:   "stl, cityhall, ago, chinatown, kensington, graffiti, well, cntower, harbour",
+      fs:   "stl 45, distillery 70, chinatown 50, kensington 45, queenwest 40, well 45",
+      fo:   "stl 45, sugar 30, harbour 35, musicgarden 25, well 45, kensington 45, chinatown 50, cityhall",
+      cs:   "cityhall 35, ago, kensington, queenwest, graffiti, well, musicgarden, harbour, cntower",
+      co:   "cityhall 35, ago 90, graffiti 25, bellwoods 30, musicgarden 25, harbour 40, cntower 65",
+      so:   "sugar 30, harbour 35, musicgarden 25, well 45, bellwoods 30, queenwest 40, kensington 50, cityhall 30",
+      fcs:  "stl, cityhall, ago, chinatown, kensington, queenwest, graffiti, well, cntower",
+      fco:  "stl, cityhall, ago, chinatown, kensington, graffiti, musicgarden, harbour, cntower",
+      fso:  "stl, cityhall, chinatown, kensington, queenwest, bellwoods, well, musicgarden, harbour",
+      cso:  "cityhall 35, ago, kensington, queenwest, bellwoods, well, musicgarden, harbour, cntower",
+      fcso: "stl, ago, chinatown, kensington, bellwoods, queenwest, graffiti, cntower, harbour"
+    }
   };
+  var TITLES = { half: "Half day: the old town and the lake", day: "Full day: the market, the art and the west side" }; // for everything switched on
+  var LIKES = { food: "food", culture: "culture", shopping: "shops", outdoors: "fresh air" };
 
   var state = { trip: "day", start: 9 * 60 + 30, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null };
+  var stays = {}; // minutes at each stop of the loop on screen
 
   var startAt = document.createElement("select");
   startAt.id = "startAt";
@@ -312,7 +389,7 @@
   // Real shapes from OpenStreetMap, stored as encoded polylines (latitude and longitude, five decimals).
   // LEGS are the streets walked between two stops. A frame is north, west, south, east.
   var MAP = {
-    frames: {"half": [43.6549, -79.3905, 43.6318, -79.3525], "day": [43.6612, -79.4195, 43.6292, -79.3655]},
+    frames: {"half": [43.6549, -79.3905, 43.6318, -79.3525], "day": [43.6612, -79.4195, 43.6292, -79.3655], "wide": [43.6612, -79.4195, 43.6292, -79.3525]},
     names: {
       half: [["Yonge", 43.653, -79.37952, -107], ["University", 43.652, -79.38727, -107], ["Jarvis", 43.6533, -79.37303, -106], ["Queen", 43.65139, -79.384, -17], ["Front", 43.65089, -79.3656, -17], ["Queens Quay", 43.6419, -79.3748, -26, 30], ["Toronto Harbour", 43.6378, -79.368, 0], ["Ward's Island", 43.6326, -79.3577, 0]],
       day: [["Yonge", 43.659, -79.3821, -109], ["University", 43.6583, -79.38994, -107], ["Jarvis", 43.6586, -79.37516, -106], ["Spadina", 43.6394, -79.39244, -106], ["Bathurst", 43.6578, -79.40826, -106], ["Queen", 43.65107, -79.3855, -17], ["Dundas", 43.65028, -79.416, -16], ["Front", 43.64098, -79.4005, -20], ["Queens Quay", 43.64271, -79.3725, -26], ["Toronto Harbour", 43.6345, -79.376, 0], ["Island airport", 43.6303, -79.3925, 0]]
@@ -429,12 +506,57 @@
     "chinatown-queenwest": "{wmiGrtrcND^pEuAPrAN?NpANBdBlNlGkBBZLEp@z@Pv@f@p@xFyAz@jHfCu@z@j@xD~EbDcAHl@xH_Ch@?z@nHPG",
     "kensington-bellwoods": "o_miGd{rcNGc@|Bq@dBfN\\Kz@jHfCu@z@j@xD~EbDcAz@xGTGl@vEtAMvEoApGvh@",
     "kensington-queenwest": "o_miGd{rcNGc@|Bq@dBfN\\Kz@jHfCu@z@j@xD~EbDcAHl@xH_Ch@?z@nHPG",
-    "bellwoods-queenwest": "wnkiGlkucNqGwh@ZK_@aDPG"
+    "bellwoods-queenwest": "wnkiGlkucNqGwh@ZK_@aDPG",
+    "union-cityhall": "spkiGv_ocN}@gGua@jMm@f@DZWl@H~AgAZf@rDwA`@UOPi@",
+    "union-musicgarden": "spkiGv_ocN~@bIJPVCj@dGx@tFlA]Fh@xGoB|@JXb@h@xDf@M^~Bp@jBhDnEx@w@jB]`@]tC{@vBvMzBlQp@S\\lC`@|H`@AM^XB",
+    "union-well": "spkiGv_ocNjAtIYN?f@Xt@r@fFjHvk@rCtQH?W~@GAUvCA|CP|A",
+    "stl-cityhall": "{eliGbhmcNw@ZSs@mEzAHr@s@dC{BbD`Eb[]LFf@_Bf@v@hGWH^xC?J_Ct@Fh@eBn@Al@Wl@H~AgAZf@rDwA`@UOPi@",
+    "stl-musicgarden": "{eliGbhmcNf@KVTrAa@DZf@KjIpTjBbGPEPf@|GiB`EfJfBnFl@`ACr@J\\DGhAxCVxATGZn@bE`LhBm@Tf@lBq@xB|Tn@QvGhf@`@|H`@AM^XB",
+    "stl-well": "{eliGbhmcNQFhCzItHzR`AfAl@nA`@dAl@nC|ClVFnA_@j@@V|Ifr@rCtQH?W~@GAUvCA|CP|A",
+    "distillery-cityhall": "kmliG~yjcNMDHh@qAd@@JUPnBrNiFbBj@vE_@LFj@kCz@lI`n@[JHr@s@dC{BbD`Eb[]LFf@_Bf@v@hGWH^dD_Ct@Fh@eBn@Al@Wl@H~AgAZf@rDwA`@UOPi@",
+    "distillery-musicgarden": "kmliG~yjcNMDHh@r@UP|@IpJRpApJ_DJj@rB^tCdAr@hAz_@p|AtE`SvA~Nz@|GbAfLn@QvGhf@`@|H`@AM^XB",
+    "distillery-well": "kmliG~yjcNMDHh@qAd@bCjOYPp@lFf@bA|Irn@jItUSNdBpFGD?v@PEr@fLy@RlCxSFnA_@j@@V|Ifr@rCtQH?W~@GAUvCA|CP|A",
+    "sugar-cityhall": "_akiGnnlcNHOW_@oC|D^|AkDnBuUdHaL|DFj@[JHr@s@dC{BbD`Eb[]LFf@_Bf@v@hGWH^dD_Ct@Fh@eBn@Al@Wl@H~AgAZf@rDwA`@UOPi@",
+    "sugar-musicgarden": "_akiGnnlcNHOW_@oC|D|XbiA|Ejg@nGzd@`@|H`@AM^XB",
+    "sugar-well": "_akiGnnlcNHOW_@oC|DfIt\\i@ZlBbIqCpBsRbGr@fLy@RlCxSFnA_@j@@V|Ifr@rCtQH?W~@GAUvCA|CP|A",
+    "harbour-cityhall": "cfjiGnmocNIs@mCp@AUqBfAqBj@yAoEeCaG}HxBCLg^~KGm@w@VGi@_@LS_A]Je@KoEzAAK{@GuC~@Ku@yC|@UOPi@",
+    "harbour-musicgarden": "cfjiGnmocNIs@wA\\bCrWnGzd@`@|H`@AM^XB",
+    "harbour-well": "cfjiGnmocNIs@wA\\zBdVo@PBv@uCz@a@\\kB\\wAdBv@nBPbBkAbRH|Af@hDgLhDW~@GAUvCA|CP|A",
+    "cntower-cityhall": "g}jiGnfpcNB[_@GKu@s@wA?k@o@oEb@q@WcAB\\cZnJ[aCmAEQQcA`@Ks@sAd@c@mDOBo@m@_JnCg@wCuCVWsBSFUOPi@",
+    "cntower-musicgarden": "g}jiGnfpcNB[nAb@f@ELN~@w@hDnEx@w@jB]`@]tC{@vBvMzBlQp@S\\lC`@|H`@AM^XB",
+    "cntower-well": "g}jiGnfpcNB[nAb@f@ELNkB~Ck@HUf@oBr@@h@_@jA]PDr@[d@xAnKg@NfCfPH?W~@GAUvCA|CP|A",
+    "graffiti-cityhall": "e_liG~krcNBP{@VyKk{@]J}BmQ[Hy@i@g@aDeA?CQa@P_@_DMIPi@",
+    "graffiti-musicgarden": "e_liG~krcNY_C~@WYoBBcAbVsH~^iK`IyC\\lC`@|H`@AM^XB",
+    "graffiti-well": "e_liG~krcNY_C~@WYoBBcAnXoI|@jHHC@JnAWRfBFC",
+    "ago-cityhall": "cemiGjkqcNeBcMB{AeAsHD}AmAiJbH_CG_@TM?Sh@iAzBu@AsDp@C^XPi@",
+    "ago-musicgarden": "cemiGjkqcNd@tElF_BFd@~IsCd@vCLEPdAzEwAHf@bi@cP~B?h@XP^xA`KlKeDDTxCaA\\fAdDmA\\lC`@|H`@AM^XB",
+    "ago-well": "cemiGjkqcNd@tElF_BFd@~IsCd@vCLEPdAzEwAHf@nDgARb@VGlApJRZNhAlTqGNpAhAc@|@jHHC@JnAWRfBFC",
+    "chinatown-cityhall": "{wmiGrtrcND^nDeA_A{HhFcBAYPI_BoMjDgAyAyL|DoAm@_FB{AeAsHD}AmAiJbH_CG_@TM?Sh@iAzBu@AsDp@C^XPi@",
+    "chinatown-musicgarden": "{wmiGrtrcND^bnAw^PENpAZI`^gK`IyC\\lC`@|H`@AM^XB",
+    "chinatown-well": "{wmiGrtrcND^tnA}^NpAhAc@|@jHHC@JnAWRfBFC",
+    "kensington-cityhall": "o_miGd{rcNGc@|Bq@eAiIGBaIap@B{AeAsHD}AmAiJbH_CG_@TM?Sh@iAzBu@AsDp@C^XPi@",
+    "kensington-musicgarden": "o_miGd{rcNGc@|Bq@eAiIlu@eU~^iK`IyC\\lC`@|H`@AM^XB",
+    "kensington-well": "o_miGd{rcNGc@|Bq@eAiIlu@eUjA[|@jHHC@JnAWRfBFC",
+    "bellwoods-cityhall": "wnkiGlkucNcTufBEBqM_dA[Hy@i@g@aDeA?CQa@P_@_DMIPi@",
+    "bellwoods-musicgarden": "wnkiGlkucNEM\\K{BeRdDuA|DgCfFeExEsHlBoJeBuNvRgGIk@dBk@Gq@HyIGsBxCs@`EcCk@uLw@{@UPFRRA",
+    "bellwoods-well": "wnkiGlkucNEM\\K{BeRtB}@G[`E{BpGkF`CoDxA_DgDcXPEwAuM@O^Mq@uFEYJCq@aGx@WESb@W",
+    "queenwest-cityhall": "{vkiG~{scNQFuJwx@sIqp@]J}BmQ[Hy@i@g@aDeA?CQa@P_@_DMIPi@",
+    "queenwest-musicgarden": "{vkiG~{scNQFy@cHFOhs@kTIk@dBk@Gq@HyIGsBxCs@`EcCk@uLw@{@UPFRRA",
+    "queenwest-well": "{vkiG~{scNQFy@cHFOhCu@Kw@lVsHwAuM@O^Mq@uFEYJCq@aGx@WESb@W",
+    "cityhall-musicgarden": "yzliGdrocNQh@TNRGVrBtCWf@vC~IoCn@l@NCb@lDrAe@Jr@bAa@PPlADZ`CrGuB^KJd@hG}A@O`JmCt@F`@f@h@xDf@M^~Bp@jBhDnEx@w@jB]`@]tC{@vBvMzBlQp@S\\lC`@|H`@AM^XB",
+    "cityhall-well": "yzliGdrocNQh@LH^~C`@QBPdA?f@`Dx@h@ZI|BlQ\\Kl@pEvBm@rCzSdAxCVGlApJRZNhAlTqGNpAhAc@|@jHHC@JnAWRfBFC",
+    "musicgarden-well": "aziiGhvqcNYCL_@a@@a@}H]mCaIxCwUzGW~@GAUvCA|CP|A"
   };
 
-  var MAP_W = 670;
+  var MAP_W = 670, view = "day";
+  // Loops that stay in the east get the closer map, loops that reach both ends of town the widest one.
+  function pickView(route) {
+    if (route.length < 2) { view = state.trip; return; }
+    var lons = route.map(function (id) { return STOPS[id].at[1]; }), west = Math.min.apply(null, lons), east = Math.max.apply(null, lons);
+    view = west > -79.388 ? "half" : east > -79.368 ? "wide" : "day";
+  }
   function frame() {
-    var f = MAP.frames[state.trip], squeeze = Math.cos((f[0] + f[2]) / 2 * Math.PI / 180); // a degree east is shorter than a degree north
+    var f = MAP.frames[view], squeeze = Math.cos((f[0] + f[2]) / 2 * Math.PI / 180); // a degree east is shorter than a degree north
     var k = MAP_W / ((f[3] - f[1]) * squeeze);
     return { h: Math.round((f[0] - f[2]) * k), k: k, xy: function (lat, lon) { return [(lon - f[1]) * squeeze * k, (f[0] - lat) * k]; } };
   }
@@ -458,8 +580,8 @@
 
   var drawn = null;
   function drawBase(f) {
-    if (drawn === state.trip) return;
-    drawn = state.trip;
+    if (drawn === view) return;
+    drawn = view;
     svg.textContent = "";
     svg.setAttribute("viewBox", "0 0 " + MAP_W + " " + f.h);
     el("path", { d: shapes(MAP.parks, f, "Z"), class: "park" });
@@ -485,6 +607,8 @@
     if (id === "bellwoods") return "Queen St W & Strachan Ave, Toronto, ON";
     if (id === "kensington") return "14 Kensington Ave, Toronto, ON";
     if (id === "chinatown" || id === "queenwest") return STOPS[id].address + ", Toronto, ON";
+    if (id === "musicgarden") return STOPS[id].address + ", Toronto, ON"; // by name, Google picks a café
+    if (id === "well") return "The Well Toronto, 486 Front St W, Toronto, ON";
     return STOPS[id].name + ", " + STOPS[id].address + ", Toronto, ON";
   }
   function mapsUrl(ids) {
@@ -501,13 +625,16 @@
   }
   function clock(min) { return fmt(min) + ((Math.floor(min / 60) % 24) < 12 ? " am" : " pm"); }
 
+  function liked() { return Object.keys(LIKES).filter(function (c) { return state.cats[c]; }); }
   function activeRoute() {
-    var ids = TRIPS[state.trip].route;
-    return ids.filter(function (id) {
-      var s = STOPS[id];
-      if (!s.cats.length) return true; // union
-      return s.cats.some(function (c) { return state.cats[c]; });
+    var key = liked().map(function (c) { return c[0]; }).join(""), route = ["union"];
+    stays = { union: 0 };
+    if (key) LOOPS[state.trip][key].split(", ").forEach(function (stop) {
+      var part = stop.split(" ");
+      route.push(part[0]);
+      stays[part[0]] = Number(part[1]) || STOPS[part[0]].dwell;
     });
+    return route;
   }
 
   function computeTimes(route) {
@@ -515,7 +642,7 @@
     for (var i = 0; i < route.length; i++) {
       if (i > 0) t += walkMin(route[i - 1], route[i]);
       times[route[i]] = t;
-      t += STOPS[route[i]].dwell;
+      t += stays[route[i]];
     }
     var back = route.length > 1 ? walkMin(route[route.length - 1], route[0]) : 0;
     return { times: times, end: t + back };
@@ -524,6 +651,7 @@
   function render() {
     var route = activeRoute();
     if (route.indexOf(state.sel) < 0) state.sel = null;
+    pickView(route);
     var tt = computeTimes(route), f = frame();
 
     drawBase(f);
@@ -537,24 +665,53 @@
       }).join(""), class: "route" }, dyn);
     }
 
-    MAP.names[state.trip].forEach(function (n) {
-      var p = f.xy(n[1], n[2]);
-      el("text", { class: "name", transform: "translate(" + p[0].toFixed(1) + "," + p[1].toFixed(1) + ") rotate(" + n[3] + ")", y: 8 + (n[4] || 0), "text-anchor": "middle" }, dyn).textContent = n[0];
-    });
-
-    // pins
+    // pins, each with its name on the first side that is clear of the other pins and names
+    var pins = route.map(function (id) { return f.xy(STOPS[id].at[0], STOPS[id].at[1]); }), taken = [];
+    function hitsPin(x, y, gap, but) { // is a point within reach of a pin?
+      return pins.some(function (p, i) { return i !== but && Math.hypot(p[0] - x, p[1] - y) < 25 + gap; });
+    }
+    function hitsName(x, y, gap) {
+      return taken.some(function (b) { return x > b[0] - gap && x < b[2] + gap && y > b[1] - gap && y < b[3] + gap; });
+    }
     route.forEach(function (id, i) {
-      var s = STOPS[id];
-      var at = f.xy(s.at[0], s.at[1]), x = at[0], y = at[1];
-      var g = el("g", { class: "pin" + (id === state.sel ? " sel" : ""), tabindex: "0", role: "button" }, dyn);
+      var s = STOPS[id], x = pins[i][0], y = pins[i][1];
+      var g = el("g", { class: "pin" + (id === state.sel ? " sel" : "") }, dyn), opens = route.length > 1; // with nothing chosen there is no sign to open
+      if (opens) { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); } else { g.setAttribute("role", "img"); g.style.cursor = "default"; }
       g.setAttribute("aria-label", (id === "union" ? "" : "Stop " + i + ", ") + s.name);
-      var side = s.side.length > 1 ? s.side[state.trip === "half" ? 0 : 1] : s.side;
-      var tag = side === "t" ? [0, -34, "middle"] : side === "b" ? [0, 48, "middle"] : side === "l" ? [-33, 8, "end"] : [33, 8, "start"];
-      el("text", { x: x + tag[0], y: y + tag[1], "text-anchor": tag[2], class: "tag" }, g).textContent = s.tag;
+      var tag = el("text", { class: "tag" }, g);
+      tag.textContent = s.tag;
+      var w = tag.getComputedTextLength(), best = null;
+      var side = s.side.length > 1 ? s.side[view === "half" ? 0 : 1] : s.side;
+      (side + "rltbT").split("").some(function (d) {
+        var left = d === "l" ? x - 33 - w : d === "r" ? x + 33 : Math.min(Math.max(x - w / 2, 6), MAP_W - 6 - w), base = d === "t" ? y - 34 : d === "T" ? y - 58 : d === "b" ? y + 48 : y + 8;
+        var spot = [left, base - 20, left + w, base + 6], clear = left > 4 && left + w < MAP_W - 4 && spot[1] > 0 && spot[3] < f.h;
+        for (var a = left; clear && a <= left + w; a += 6) clear = !hitsPin(a, base - 7, 11, i);
+        clear = clear && !taken.some(function (b) { return spot[0] < b[2] + 6 && spot[2] > b[0] - 6 && spot[1] < b[3] + 4 && spot[3] > b[1] - 4; });
+        if (clear || !best) best = spot.concat(base);
+        return clear;
+      });
+      taken.push(best.slice(0, 4));
+      tag.setAttribute("x", best[0]);
+      tag.setAttribute("y", best[4]);
       el("circle", { cx: x, cy: y, r: 25 }, g);
       el("text", { x: x, y: y + 9, class: "num" }, g).textContent = id === "union" ? "U" : String(i);
+      if (!opens) return;
       g.addEventListener("click", function () { visit(id); });
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(id); } });
+    });
+
+    // street names, where the stops leave room for them
+    var pinsLayer = dyn.querySelector(".pin");
+    MAP.names[view === "half" ? "half" : "day"].forEach(function (n) {
+      var south = view === "wide" && n[1] > 43.657 ? .0022 : 0; // the widest map is cropped closer at the top
+      var p = f.xy(n[1] - south, n[2] + south * .423), turn = n[3] * Math.PI / 180, drop = n[4] || 0;
+      var name = el("text", { class: "name", transform: "translate(" + p[0].toFixed(1) + "," + p[1].toFixed(1) + ") rotate(" + n[3] + ")", y: 8 + drop, "text-anchor": "middle" });
+      dyn.insertBefore(name, pinsLayer);
+      name.textContent = n[0];
+      for (var a = -name.getComputedTextLength() / 2, end = -a; a <= end; a += 6) {
+        var x = p[0] + a * Math.cos(turn) - drop * Math.sin(turn), y = p[1] + a * Math.sin(turn) + drop * Math.cos(turn);
+        if (x < 10 || y < 10 || x > MAP_W - 10 || y > f.h - 10 || hitsPin(x, y, 14) || hitsName(x, y, 12)) { name.remove(); break; }
+      }
     });
 
     renderPara(route, tt);
@@ -577,19 +734,19 @@
     var stops = route.slice(1), html = "Leave Union at <span id=\"startSlot\"></span>. ";
     if (!stops.length) html += "Then what? Pick something you like below.";
     for (var i = 0; i < stops.length; i += 2) {
-      var pair = stops.slice(i, i + 2).map(phrase);
+      var pair = stops.slice(i, i + 2).map(function (id) { return phrase(id, id === stops[stops.length - 1]); });
       var line = pair.join(JOIN[(i / 2) % 2]);
       html += line.charAt(0).toUpperCase() + line.slice(1) + ". ";
     }
     if (stops.length) html += "You're back at Union by " + fmt(tt.end) + ".";
     var para = document.getElementById("para"), focused = document.activeElement === startAt;
-    para.innerHTML = html;
+    para.innerHTML = html.replace(/(<button[^>]*>[^<]*<\/button>)([,.])/g, "<span class=\"hold\">$1$2</span>"); // keep the comma with its word
     document.getElementById("startSlot").replaceWith(startAt);
     if (focused) startAt.focus({ preventScroll: true });
   }
-  function phrase(id) {
-    var says = STOPS[id].says;
-    return says[0] + '<button class="word' + (id === state.sel ? " sel" : "") + '" data-stop="' + id + '">' + says[1] + "</button>";
+  function phrase(id, last) {
+    var s = STOPS[id], says = s.says;
+    return (last && s.atEnd || !state.cats.food && s.notFood || says[0]) + '<button class="word' + (id === state.sel ? " sel" : "") + '" data-stop="' + id + '">' + says[1] + "</button>";
   }
   document.getElementById("para").addEventListener("click", function (e) {
     var b = e.target.closest("[data-stop]");
@@ -623,7 +780,7 @@
         '<p class="whygo">' + s.whyGo + "</p>" +
         '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p></div>" +
         '<p class="plate"><span class="arrive">' + clock(tt.times[id]).replace(/ (am|pm)/, " <small>$1</small>") + "</span>" +
-        (home ? "<span>Start here</span>" : '<span class="stay">Stay about ' + s.dwell + " min</span>") + "</p>" +
+        (home ? "<span>Start here</span>" : '<span class="stay">Stay about ' + stays[id] + " min</span>") + "</p>" +
         link(mapsUrl([id]), "Walk me there", "btn", "Walk me to " + s.name + " in Google Maps") +
         (next === "union" ? "" : '<button class="next" data-next="' + next + '">Next: ' + STOPS[next].name + "</button>") +
         '<button class="next to-day" data-day>Back to the whole day</button>' +
@@ -651,7 +808,7 @@
   });
 
   function renderSummary(route, tt) {
-    var stops = route.length - 1, facts = "", heads = "", open = "";
+    var stops = route.length - 1, facts = "", heads = "", open = "", go = "";
     if (stops > 0) {
       var m = 0;
       route.forEach(function (id, i) { m += metres(id, route[(i + 1) % route.length]); });
@@ -664,9 +821,11 @@
         heads = "Skip Mondays: " + (market && gallery ? "the market and the gallery are" : market ? "the market is" : "the gallery is") + " closed.";
         if (market && state.start < 600) heads += " On Sundays the market opens at 10, so start then.";
       }
+      if (tt.times.distillery < 660) heads += (heads ? " " : "") + "The Distillery's shops open at 11 on Sundays.";
 
       var loop = route.concat("union");
       open = link(mapsUrl(loop), "Open the whole loop in Google Maps", "btn");
+      go = link(mapsUrl(loop), "Walk it in Google Maps", "btn");
       // Google Maps takes up to three stops between start and finish in a phone browser.
       if (loop.length > 5) {
         var parts = "";
@@ -678,10 +837,13 @@
         open += '<p class="parts">If your phone drops some stops, open it in parts:<br>' + parts + "</p>";
       }
     }
-    document.getElementById("loopTitle").textContent = TRIPS[state.trip].label;
+    var likes = liked().map(function (c) { return LIKES[c]; }), whole = state.trip === "half" ? "Half a day" : "A full day";
+    document.getElementById("loopTitle").textContent = likes.length === 4 ? TITLES[state.trip] : !likes.length ? "Your loop" :
+      whole + " of " + (likes.length > 1 ? likes.slice(0, -1).join(", ") + " and " : "") + likes[likes.length - 1];
     document.getElementById("loopFacts").textContent = facts;
     document.getElementById("headsUp").textContent = heads;
     document.getElementById("openLoop").innerHTML = open;
+    document.getElementById("go").innerHTML = go;
   }
 
   /* ---------- controls wiring ---------- */
@@ -721,6 +883,8 @@
 
   limitStarts();
   render();
+  // The map measures its names, so place them again once the real font is in.
+  document.fonts.ready.then(function () { if (document.activeElement === document.body) render(); });
 })();
 </script>
 
