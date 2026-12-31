@@ -2,7 +2,7 @@
 
 A walking loop through Toronto that starts and ends at Union Station. The day opens as a paragraph; every place in it is a street sign you can open.
 
-One page, no build step: everything is in `index.html`. Stops, streets and the words the paragraph uses are in `STOPS`; the loops are in `LOOPS`, one for every mix of interests, for 5 hours and 9 hours. `LONG` holds the 12 and 24 hour trips as `day | evening | next morning`. `CITIES` fills the city picker: add a city only once it has checked loops of its own.
+One page, no build step: everything is in `index.html`. Stops, streets and the words the paragraph uses are in `STOPS`; the loops are in `LOOPS`, one for every mix of interests, for 5 hours and 9 hours. `LONG` holds the 12 and 24 hour trips as `day | evening | next morning`. `OPEN` holds the hours for each day of the week and `WEEK` the walks for Mondays, Tuesdays and Sundays, wherever the usual one would meet a closed door; a start time is only offered when every stop is open. `holiday()` names the days when the usual hours don't hold. `CITIES` fills the city picker: add a city only once it has checked loops of its own.
 
 Pressing a pin opens its sign beside the map on wide screens and in `#sheet`, over the bottom of the screen, on narrow ones; the map stays in view. `#ago` in the address opens that stop. "Start from where I am" reads the visitor's position once, only when pressed, and works out the nearest stop in the page; the position leaves the page only inside the Google Maps link the visitor opens.
 

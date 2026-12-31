@@ -237,7 +237,7 @@
 <aside class="sheet" id="sheet" role="dialog" aria-labelledby="sheetName" hidden></aside>
 
 <footer>
-  <p>Hours checked December 2026. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. If you share your location, it stays in your browser until you open Google Maps with it.</p>
+  <p>Hours checked December 2026. These are the usual hours. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. If you share your location, it stays in your browser until you open Google Maps with it.</p>
   <p><a href="https://charleslim.net">Built by Charles Lim</a></p>
 </footer>
 
@@ -273,7 +273,7 @@
     harbour: { at: [43.6389, -79.3828], tag: "Harbourfront", side: "b", name: "Harbourfront Centre", cats: ["outdoors", "culture"], dwell: 30,
       street: "Queens Quay W", says: ["look out over the lake at ", "Harbourfront"], atEnd: "finish by the lake at ",
       address: "235 Queens Quay W",
-      hours: "Building Tue to Sun 10 to 7. Rink daily from 10 in winter. Power Plant gallery Wed to Sun 11 to 6",
+      hours: "Building daily 9 to 6, Fri and Sat to 9. Rink daily from 10 in winter. Power Plant gallery Wed to Sun 11 to 6",
       link: "https://harbourfrontcentre.com/program/skate/",
       whyGo: "In winter you can skate beside the lake for free, and rent skates for $15 if yours are at home. The Power Plant next door is free all year, so you can step out of the wind and into a room of contemporary art without buying a ticket." },
     cntower: { at: [43.6426, -79.3868], tag: "CN Tower", side: "l", name: "CN Tower", cats: ["culture"], dwell: 60,
@@ -299,7 +299,7 @@
       address: "Mother's Dumplings, 421 Spadina Ave",
       hours: "Daily from 11:30, weekends from 11:15, until 10",
       link: "https://guide.michelin.com/ca/en/ontario/toronto/restaurant/mother-s-dumplings",
-      whyGo: "Time your lunch for Spadina Avenue. At Mother's Dumplings, which began in 2005 as an eight-table room around the corner, you can have them boiled or steamed. Order one of each and share." },
+      whyGo: "Come to Spadina Avenue hungry. At Mother's Dumplings, which began in 2005 as an eight-table room around the corner, you can have them boiled or steamed. Order one of each and share." },
     kensington: { at: [43.6532, -79.40035], tag: "Kensington", side: "l", name: "Kensington Market", cats: ["food", "shopping"], dwell: 40,
       street: "Kensington Ave", says: ["get lost in ", "Kensington Market"],
       address: "Start at 14 Kensington Ave",
@@ -387,7 +387,7 @@
       c:    "cityhall 40, ago 115, graffiti 30, musicgarden 30, harbour 50, cntower 75",
       s:    "stl 55, distillery 85, kensington 60, queenwest 50, well 55",
       o:    "sugar 40, cityhall 45, bellwoods 45, musicgarden 35, harbour 60",
-      fc:   "stl, cityhall, ago, chinatown, kensington, graffiti, well, cntower, harbour",
+      fc:   "stl, cityhall, ago, chinatown, kensington, graffiti, well, harbour, cntower",
       fs:   "stl 45, distillery 70, chinatown 50, kensington 45, queenwest 40, well 45",
       fo:   "stl 45, sugar 30, harbour 35, musicgarden 25, well 45, kensington 45, chinatown 50, cityhall",
       cs:   "cityhall 35, ago, kensington, queenwest, graffiti, well, musicgarden, harbour, cntower",
@@ -418,13 +418,128 @@
     cso:  "cityhall 35, ago 90, kensington 50, queenwest 45, bellwoods 30, graffiti 25, harbour 40 | cntower 75 | sugar 30",
     fcso: "stl, ago, chinatown, kensington, bellwoods, queenwest, graffiti, cntower, harbour | well 55, cityhall 35 | sugar 30"
   };
+  // Mondays, Tuesdays and Sundays, wherever the usual walk would meet a closed door. Any mix not listed keeps its usual walk.
+  var WEEK = {
+    0: {
+      half: {
+        f:    "well 70, chinatown 60, kensington",
+        fs:   "stl 55, well 65, kensington",
+        cs:   "cityhall 30, ago 80, graffiti, well",
+        fso:  "stl 45, cityhall 30, well 45, harbour"
+      },
+      day: {
+        fc:   "stl, cityhall, ago, chinatown, kensington, graffiti, well, harbour, cntower",
+        cs:   "cityhall 35, ago 110, kensington, queenwest, graffiti, well, musicgarden, harbour, cntower",
+        fso:  "stl 45, cityhall 30, chinatown, kensington, queenwest, bellwoods, well, musicgarden, harbour",
+        cso:  "cityhall 35, ago 110, kensington, queenwest, bellwoods, well, musicgarden, harbour, cntower"
+      },
+      long: {
+        s:    "stl 75, well 85, queenwest 70, kensington 85 | distillery 90",
+        cs:   "cityhall 35, ago 110, kensington 45, queenwest 40, graffiti 25, well, harbour | cntower 75 | musicgarden 30",
+        so:   "stl 55, sugar 30, harbour 40, well 60, queenwest 50, kensington 60 | distillery 90 | musicgarden 30",
+        cso:  "cityhall 35, ago 110, kensington 45, queenwest 40, graffiti 25, well, harbour | cntower 75 | sugar 30"
+      }
+    },
+    1: {
+      half: {
+        f:    "well 85, kensington, chinatown",
+        c:    "cityhall 35, graffiti 25, musicgarden 30, cntower 70",
+        s:    "distillery, kensington, well",
+        fc:   "well 55, graffiti 25, kensington 55, cityhall 30",
+        fs:   "well 85, kensington, chinatown",
+        fo:   "sugar, harbour, musicgarden, well, cityhall",
+        cs:   "cityhall 30, graffiti 25, well 50, cntower 65",
+        so:   "sugar 30, harbour 40, musicgarden 25, well 60",
+        fcs:  "cityhall, graffiti, well, musicgarden, cntower",
+        fco:  "sugar, harbour, musicgarden, well, cntower",
+        fso:  "harbour 35, well 45, kensington 45, cityhall",
+        fcso: "harbour 35, musicgarden 25, well 50, cntower 65"
+      },
+      day: {
+        f:    "well 90, kensington 90, chinatown 70",
+        c:    "cityhall 45, graffiti 30, musicgarden 35, cntower 85, distillery 110",
+        s:    "distillery 100, kensington 80, well 70",
+        fc:   "cityhall 45, graffiti 30, chinatown 50, kensington 50, well 50, musicgarden 25, cntower 70",
+        fs:   "well 85, kensington 70, chinatown 60, distillery 90",
+        fo:   "sugar 30, harbour 35, musicgarden 25, well 45, bellwoods 30, kensington, chinatown, cityhall",
+        cs:   "musicgarden 30, cntower 80, well 70, graffiti 30, kensington 70, cityhall 40",
+        co:   "sugar 35, harbour 50, cntower 80, musicgarden 30, bellwoods 35, graffiti 25, cityhall 35",
+        so:   "sugar, distillery, cityhall, kensington, bellwoods, well, musicgarden, harbour",
+        fcs:  "cityhall 45, graffiti 30, chinatown 50, kensington 50, well 50, musicgarden 25, cntower 70",
+        fco:  "sugar, harbour, cntower, musicgarden, well, graffiti, kensington, chinatown, cityhall",
+        fso:  "sugar, distillery, cityhall, chinatown, kensington, bellwoods, well, musicgarden, harbour",
+        cso:  "sugar, harbour, cntower, musicgarden, well, bellwoods, graffiti, kensington, cityhall",
+        fcso: "cityhall 45, graffiti 30, chinatown, kensington, bellwoods, well, musicgarden, harbour, cntower"
+      },
+      long: {
+        f:    "well 90, kensington 90 | chinatown 70",
+        c:    "graffiti 30, cityhall 45, distillery 120 | cntower 75 | musicgarden 30",
+        s:    "distillery 110, kensington 90 | well 75",
+        fc:   "cityhall 45, graffiti 30, chinatown 60, kensington 60, well 60, cntower 75 | distillery 90 | musicgarden 30",
+        fs:   "well 90, kensington 90, distillery 120 | chinatown 70",
+        fo:   "sugar 40, harbour 55, bellwoods 40, kensington 80, chinatown 65 | well 70, cityhall 45 | musicgarden 30",
+        cs:   "cityhall 45, cntower 85, well 85, graffiti 30, kensington 85 | distillery 90 | musicgarden 30",
+        co:   "cityhall 45, graffiti 30, bellwoods 45, musicgarden 35, harbour 60 | cntower 75 | sugar 30",
+        so:   "sugar 35, harbour 50, well 70, bellwoods 35, kensington 65, cityhall 35 | distillery 90 | musicgarden 30",
+        fcs:  "cityhall 45, graffiti 30, chinatown 60, kensington 60, well 60, cntower 75 | distillery 90 | musicgarden 30",
+        fco:  "cityhall 45, graffiti 30, chinatown, kensington, bellwoods, musicgarden, harbour, cntower | well 75 | sugar 30",
+        fso:  "harbour 50, musicgarden 30, well 75, bellwoods 40, kensington 75, cityhall 40 | chinatown 70 | sugar 30",
+        cso:  "harbour 50, musicgarden 30, well 65, bellwoods 35, graffiti 25, kensington 65, cityhall 35 | cntower 75 | sugar 30",
+        fcso: "harbour 40, musicgarden 25, bellwoods 30, kensington 55, chinatown 50, graffiti 25, cntower 70 | well 55, cityhall 35 | sugar 30"
+      }
+    },
+    2: {
+      half: {
+        fcs:  "stl 45, cityhall 30, graffiti, kensington"
+      },
+      day: {
+        c:    "cityhall 45, ago 145, graffiti 30, musicgarden 35, cntower 90",
+        s:    "stl 65, distillery 100, kensington 75, well 75",
+        fc:   "stl, cityhall, ago, chinatown, kensington, graffiti, well, musicgarden, cntower",
+        fs:   "stl 55, distillery 80, chinatown 55, kensington 60, well 55",
+        cs:   "stl, distillery, cityhall, ago, kensington, graffiti, well, musicgarden, cntower",
+        so:   "stl 45, sugar 30, harbour 35, musicgarden 25, well 45, bellwoods 30, kensington 45, cityhall 30",
+        fcs:  "stl, cityhall, ago, chinatown, kensington, graffiti, well, musicgarden, cntower",
+        fso:  "stl, sugar, harbour, musicgarden, well, bellwoods, kensington, chinatown, cityhall",
+        cso:  "stl, cityhall, ago, kensington, graffiti, well, musicgarden, harbour, cntower",
+        fcso: "stl, cityhall, ago, chinatown, kensington, graffiti, well, cntower, harbour"
+      },
+      long: {
+        c:    "cityhall 45, ago 150, graffiti 30, cntower 90 | distillery 90 | musicgarden 30",
+        s:    "stl 75, kensington 90, well 90 | distillery 90",
+        fc:   "stl 55, cityhall 35, ago 105, chinatown 55, kensington 60, graffiti 25 | well 55, cntower 75 | musicgarden 30",
+        fs:   "stl 65, distillery 100, chinatown 65, kensington 75 | well 75",
+        cs:   "stl 45, distillery 65, cityhall, ago, kensington, graffiti, well | cntower 75 | musicgarden 30",
+        so:   "stl 60, sugar 35, harbour 50, well 70, kensington 65, cityhall 35 | distillery 90 | musicgarden 30",
+        fcs:  "stl 45, cityhall 30, ago 80, kensington 45, graffiti 25, well 45, cntower | chinatown 70 | musicgarden 30",
+        fso:  "stl 60, cityhall 40, kensington 70, well 70, musicgarden 30, harbour 50 | chinatown 70 | sugar 30",
+        cso:  "cityhall 35, ago 95, kensington 55, graffiti 25, well 55, musicgarden 25, harbour 40 | cntower 75 | sugar 30",
+        fcso: "stl, cityhall, ago, kensington, graffiti, well, musicgarden, harbour, cntower | chinatown 70 | sugar 30"
+      }
+    }
+  };
+  // Opening hours for each day, Sunday first. "x" is closed. A place that isn't here never shuts.
+  var OPEN = {
+    stl: "10-17 x 9-19 9-19 9-19 9-19 7-17",
+    distillery: "11-21 10-21 10-21 10-21 10-21 10-22 10-22",
+    cntower: "10-23 10-23 10-23 10-23 10-23 10-23 10-23",
+    ago: "10.5-17.5 x 10.5-17 10.5-21 10.5-17 10.5-21 10.5-17.5",
+    chinatown: "11.25-22 11.5-22 11.5-22 11.5-22 11.5-22 11.5-22 11.25-22",
+    kensington: "13-17 11.5-18 11.5-18 11.5-18 11.5-18 11.5-18 11.5-18", // Courage My Love
+    queenwest: "12-18 x x 12-18 12-19 12-19 12-19", // Resolute Records
+    foodhall: "7.5-23 7.5-23 7.5-23 7.5-23 7.5-23 7.5-23 7.5-23", // The Well, downstairs
+    well: "11-19 11-19 11-19 11-19 11-19 11-19 11-19", // The Well, its shops
+    powerplant: "11-18 x x 11-18 11-18 11-18 11-18" // the gallery beside Harbourfront Centre
+  };
   // The cities on offer. A city goes in here once it has stops and loops of its own.
   var CITIES = { toronto: "Toronto" };
   var TITLES = { 5: "5 hours: the old town and the lake", 9: "9 hours: the market, the art and the west side",
     12: "12 hours: the west side by day, City Hall by night", 24: "24 hours: a day, a night and a morning by the lake" }; // for everything switched on
+  var TITLES_ON = { 1: { 5: "5 hours: the lake, the garden and the tower", 9: "9 hours: City Hall, the west side and the lake" },
+    2: { 12: "12 hours: the west side by day, Chinatown by night" } }; // where that day's walk is a different one
   var LIKES = { food: "food", culture: "culture", shopping: "shops", outdoors: "fresh air" };
 
-  var state = { hours: 12, start: 9 * 60 + 30, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null, sheet: false, here: null };
+  var state = { hours: 12, day: null, wish: 570, start: 570, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null, sheet: false, here: null };
 
   // The words you can change in the paragraph. They are made once and moved into each new paragraph.
   function picker(id, label, options, value) {
@@ -438,11 +553,21 @@
   }
   var cityAt = picker("city", "City", Object.keys(CITIES).map(function (c) { return [c, CITIES[c]]; }));
   var hoursFor = picker("hours", "How long you have", [5, 9, 12, 24].map(function (h) { return [h, h + " hours"]; }), "12");
-  var startAt = document.createElement("select");
-  startAt.id = "startAt";
-  startAt.className = "word";
-  startAt.setAttribute("aria-label", "Start time");
-  startAt.innerHTML = '<option value="570">9:30</option><option value="600">10:00</option><option value="630">10:30</option><option value="660">11:00</option>';
+  // The week ahead, on Toronto's calendar. By late morning the walk is for tomorrow. Dates are kept at noon UTC, clear of clock changes.
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var WEEKDATES = (function () {
+    var now = {}, week = [];
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" })
+      .formatToParts(new Date()).forEach(function (p) { now[p.type] = Number(p.value); });
+    for (var i = now.hour < 11 ? 0 : 1; week.length < 7; i++) {
+      var date = new Date(Date.UTC(now.year, now.month - 1, now.day + i, 12));
+      week.push({ date: date, says: i === 0 ? "today" : i === 1 ? "tomorrow" : "on " + DAYS[date.getUTCDay()] });
+    }
+    return week;
+  })();
+  var dayAt = picker("dayAt", "Day", WEEKDATES.map(function (d) { return [d.date.getUTCDay(), d.says]; }));
+  state.day = WEEKDATES[0];
+  var startAt = picker("startAt", "Start time", []);
 
   var svg = document.getElementById("map");
   var NS = "http://www.w3.org/2000/svg";
@@ -695,16 +820,41 @@
     var h12 = h % 12 === 0 ? 12 : h % 12;
     return h12 + ":" + (m < 10 ? "0" + m : m);
   }
+  function hourText(min) { return fmt(min).replace(":00", ""); }
   function clock(min) { return fmt(min) + ((Math.floor(min / 60) % 24) < 12 ? " am" : " pm"); }
 
   function liked() { return Object.keys(LIKES).filter(function (c) { return state.cats[c]; }); }
+  /* ---------- what's open ---------- */
+  function weekday(next) { return (state.day.date.getUTCDay() + (next ? 1 : 0)) % 7; }
+  function hoursOf(what, day) { // [opens, closes] in minutes, null when closed, undefined when it never shuts
+    if (!OPEN[what]) return undefined;
+    var h = OPEN[what].split(" ")[day];
+    return h === "x" ? null : h.split("-").map(function (n) { return n * 60; });
+  }
+  // What a visitor comes for: The Well is a food hall or shops, and Harbourfront is the lake or the gallery.
+  function reason(id) {
+    if (id === "well" && state.cats.food) return "foodhall";
+    if (id === "harbour" && !state.cats.outdoors) return "powerplant";
+    return id;
+  }
+  function allOpen(parts) {
+    return parts.every(function (p) {
+      return p.route.every(function (id) {
+        var h = hoursOf(reason(id), weekday(p.name === "morning"));
+        return h === undefined || h && p.times[id] >= h[0] && p.times[id] + p.stays[id] <= h[1];
+      });
+    });
+  }
+
   // The day as one, two or three walks, each from Union and back: { name, route, stays, times, leave, end }.
   function plan() {
     var key = liked().map(function (c) { return c[0]; }).join("");
     if (!key) return [walk("day", "", state.start)];
-    if (state.hours < 12) return [walk("day", LOOPS[state.hours === 5 ? "half" : "day"][key], state.start)];
-    var rows = LONG[key].split(" | "), day = walk("day", rows[0], state.start);
-    var parts = [day, walk("evening", rows[1], Math.ceil((day.end + 40) / 15) * 15)]; // at least 40 minutes off your feet
+    var size = state.hours === 5 ? "half" : state.hours === 9 ? "day" : "long", other = WEEK[weekday()];
+    var row = other && other[size][key] || (size === "long" ? LONG : LOOPS[size])[key];
+    if (state.hours < 12) return [walk("day", row, state.start)];
+    var rows = row.split(" | "), day = walk("day", rows[0], state.start);
+    var parts = [day, walk("evening", rows[1], Math.max(17 * 60, Math.ceil((day.end + 40) / 15) * 15))]; // at least 40 minutes off your feet
     if (state.hours === 24 && rows[2]) {
       var due = state.start + 24 * 60, length = walk("morning", rows[2], 0).end;
       parts.push(walk("morning", rows[2], Math.floor((due - 15 - length) / 15) * 15));
@@ -869,23 +1019,74 @@
     return out;
   }
   function renderPara(parts) {
-    var day = parts[0], html = 'I\'m in <i data-slot="city"></i> for <i data-slot="hours"></i>. Leave Union at <i data-slot="start"></i>. ';
+    var day = parts[0], html = 'I\'m in <i data-slot="city"></i> for <i data-slot="hours"></i>. Leave Union <i data-slot="day"></i> at <i data-slot="start"></i>. ', off = holiday(state.day.date);
+    if (off) html += "It's " + off + ", when some places close, so check each stop's hours first. ";
     if (day.route.length < 2) html += "Then what? Pick something you like below.";
     else {
       html += sentences(day) + "You're back at Union by " + fmt(day.end) + ". ";
       parts.slice(1).forEach(function (p) {
-        html += (p.name === "evening" ? "In the evening, leave again at " : "Tomorrow, leave at ") + fmt(p.leave) + ". " + sentences(p) + "You're back by " + fmt(p.end) + ". ";
+        html += (p.name === "evening" ? "In the evening, leave again at " : "The next morning, leave at ") + fmt(p.leave) + ". " + sentences(p) + "You're back by " + fmt(p.end) + ". ";
       });
-      if (state.hours === 24 && parts.length < 3) html += "Tomorrow, sleep in.";
+      if (state.hours === 24 && parts.length < 3) html += "The next morning, sleep in.";
     }
     var para = document.getElementById("para"), focused = document.activeElement;
     para.className = "para" + (parts.length > 1 ? " long" : "");
     para.innerHTML = html.replace(/((?:<button[^>]*>[^<]*<\/button>)|(?:<i [^>]*><\/i>))([,.])/g, '<span class="hold">$1$2</span>'); // keep the comma with its word
-    [["city", cityAt], ["hours", hoursFor], ["start", startAt]].forEach(function (s) {
+    [["city", cityAt], ["hours", hoursFor], ["day", dayAt], ["start", startAt]].forEach(function (s) {
       para.querySelector('[data-slot="' + s[0] + '"]').replaceWith(s[1]);
       if (focused === s[1]) s[1].focus({ preventScroll: true });
     });
   }
+
+  /* ---------- the date: holidays, sunset, winter ---------- */
+  // Days when Toronto keeps other hours. The hours here are the usual ones, so the paragraph says so.
+  function holiday(date) {
+    var m = date.getUTCMonth() + 1, d = date.getUTCDate(), monday = date.getUTCDay() === 1, y = date.getUTCFullYear();
+    var fixed = { "1-1": "New Year's Day", "7-1": "Canada Day", "12-24": "Christmas Eve", "12-25": "Christmas Day", "12-26": "Boxing Day", "12-31": "New Year's Eve" }[m + "-" + d];
+    if (fixed) return fixed;
+    if (monday && m === 2 && d > 14 && d < 22) return "Family Day";
+    if (monday && m === 5 && d > 17 && d < 25) return "Victoria Day";
+    if (monday && m === 8 && d < 8) return "the Civic Holiday";
+    if (monday && m === 9 && d < 8) return "Labour Day";
+    if (monday && m === 10 && d > 7 && d < 15) return "Thanksgiving";
+    // Easter Sunday, by the usual church arithmetic (Gauss, for 1900 to 2099)
+    var a = y % 19, c = (19 * a + 24) % 30, e = (2 * (y % 4) + 4 * (y % 7) + 6 * c + 5) % 7, after = 22 + c + e;
+    if (c === 29 && e === 6 || c === 28 && e === 6 && a > 10) after -= 7;
+    var days = Math.round((date - Date.UTC(y, 2, after, 12)) / 864e5);
+    return days === -2 ? "Good Friday" : days === 0 ? "Easter Sunday" : "";
+  }
+  // Sunset at Union Station, in minutes on Toronto's clock. Good to a minute or two.
+  function sunset(date) {
+    var r = Math.PI / 180, n = date / 864e5 + 2440587.5 - 2451545, at = STOPS.union.at;
+    var noon = Math.round(n) - at[1] / 360 + .0009, M = (357.5291 + .98560028 * noon) % 360;
+    var L = M + 1.9148 * Math.sin(M * r) + .02 * Math.sin(2 * M * r) + 282.9372;
+    var transit = noon + .0053 * Math.sin(M * r) - .0069 * Math.sin(2 * L * r), tilt = Math.asin(Math.sin(L * r) * Math.sin(23.4397 * r));
+    var half = Math.acos((Math.sin(-.833 * r) - Math.sin(at[0] * r) * Math.sin(tilt)) / (Math.cos(at[0] * r) * Math.cos(tilt))) / r / 360;
+    var clockThere = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+      .format(new Date((transit + half + 2451545 - 2440587.5) * 864e5)).match(/\d+/g);
+    return clockThere[0] * 60 + Number(clockThere[1]);
+  }
+  function listed(names, word) { return names.length > 1 ? names.slice(0, -1).join(", ") + " " + word + " " + names[names.length - 1] : names[0]; }
+  function daysNotes(parts, route) {
+    var out = [], today = weekday(), shut = [], c = state.cats, month = state.day.date.getUTCMonth(), dark = sunset(state.day.date);
+    if ((c.food || c.shopping) && !hoursOf("stl", today)) shut.push("St. Lawrence Market");
+    if (c.culture && !hoursOf("ago", today)) shut.push("the Art Gallery");
+    if (c.shopping && !hoursOf("queenwest", today)) shut.push("Resolute Records");
+    if (shut.length) out.push(capital(listed(shut, "and")) + (shut.length > 1 ? " are" : " is") + " closed on " + DAYS[today] + "s, so this walk goes elsewhere.");
+    var last = parts.filter(function (p) { return p.name !== "morning"; }).pop();
+    if (dark < last.end) out.push("The sun sets at " + clock(dark) + ".");
+    if ((month === 11 || month < 3) && !holiday(state.day.date)) { // on a holiday they may be closed
+      var warm = [], day = parts[0];
+      if (route.indexOf("ago") > 0) warm.push(["ago", "the Art Gallery"]);
+      if (route.indexOf("well") > 0) warm.push(["well", "the food hall at The Well"]);
+      var h = hoursOf("powerplant", today), t = day.times.harbour;
+      if (t && h && t >= h[0] && t + 20 <= h[1]) warm.push(["harbour", "the free Power Plant gallery"]);
+      if (warm.length) out.push("Cold? Warm up at " + listed(warm.map(function (w) { return [route.indexOf(w[0]), w[1]]; }).sort(function (a, b) { return a[0] - b[0]; })
+        .map(function (w) { return w[1] + " (stop " + w[0] + ")"; }), "or") + ".");
+    }
+    return out.join(" ");
+  }
+
   function phrase(id, when, last) {
     var s = STOPS[id], says = s.says;
     return (when === "evening" && s.evening || last && when === "day" && s.atEnd || !state.cats.food && s.notFood || says[0]) +
@@ -911,15 +1112,20 @@
       '<span class="street-name">' + STOPS[id].street + "</span>";
   }
   function about(id, p) {
-    var s = STOPS[id], far = state.here && distance(state.here, s.at);
+    var s = STOPS[id], far = state.here && distance(state.here, s.at), on = weekday(p.name === "morning"), h = hoursOf(id, on), extra = "";
+    var dark = sunset(state.day.date), there = p.times[id];
+    var what = { chinatown: "Mother's Dumplings, ", kensington: "Courage My Love, ", queenwest: "Resolute Records, ", well: "Shops, " }[id] || "";
+    var today = h ? "<strong>" + (holiday(state.day.date) ? "Usually: " : "") + what + DAYS[on] + " " + hourText(h[0]) + " to " + hourText(h[1]) + "</strong><br>" : "";
+    if (id === "harbour" && !hoursOf("powerplant", on)) extra += " The gallery is closed on Mondays and Tuesdays.";
+    if (id !== "union" && p.name !== "morning" && there + p.stays[id] > dark - 40 && there < dark + 20) extra += " The sun sets at " + clock(dark) + ".";
     return '<div class="card"><h3>' + s.name + "</h3>" +
-      '<p class="whygo">' + s.whyGo + "</p>" +
-      '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p></div>" +
+      '<p class="whygo">' + s.whyGo + extra + "</p>" +
+      '<p class="place">' + s.address + "<br>" + today + link(s.link, s.hours) + "</p></div>" +
       '<p class="plate"><span class="arrive">' + clock(p.times[id]).replace(/ (am|pm)/, " <small>$1</small>") + "</span>" +
       (id === "union" ? "<span>Start here</span>" : '<span class="stay">Stay about ' + p.stays[id] + " min</span>") + "</p>" +
       link(mapsUrl([id], state.here), far !== null && far < WALKABLE ? "Walk me there, " + onFoot(far) + " min" : "Walk me there", "btn", "Walk me to " + s.name + " in Google Maps");
   }
-  var NAMES = { day: "The day", evening: "The evening", morning: "Tomorrow morning" };
+  var NAMES = { day: "The day", evening: "The evening", morning: "The next morning" };
   function renderSteps(parts, route) {
     var list = document.getElementById("steps");
     if (route.length < 2) {
@@ -984,15 +1190,10 @@
       var mins = day.end - state.start;
       facts = stops + (stops === 1 ? " stop" : " stops") + ", " + (m / 1000).toFixed(1) + " km on foot, " +
         (parts.length < 2 ? Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") + ", back at Union by " + clock(last.end)
-          : "done by " + clock(last.end) + (last.name === "morning" ? " tomorrow" : ""));
+          : "done by " + clock(last.end) + (last.name === "morning" ? " the next day" : ""));
       if (parts.length > 1) facts += ". The " + parts.slice(1).map(function (p) { return p.name; }).join(" and ") + (parts.length > 2 ? " are" : " is") + " dotted.";
 
-      var market = route.indexOf("stl") > 0, gallery = route.indexOf("ago") > 0;
-      if (market || gallery) {
-        heads = "Skip Mondays: " + (market && gallery ? "the market and the gallery are" : market ? "the market is" : "the gallery is") + " closed.";
-        if (market && state.start < 600) heads += " On Sundays the market opens at 10, so start then.";
-      }
-      if (day.times.distillery < 660) heads += (heads ? " " : "") + "The Distillery's shops open at 11 on Sundays.";
+      heads = daysNotes(parts, route);
 
       var loop = day.route.concat("union");
       open = link(mapsUrl(loop), parts.length > 1 ? "Open the day in Google Maps" : "Open the whole loop in Google Maps", "btn");
@@ -1008,7 +1209,7 @@
       }
     }
     var likes = liked().map(function (c) { return LIKES[c]; });
-    document.getElementById("loopTitle").textContent = likes.length === 4 ? TITLES[state.hours] : !likes.length ? "Your loop" :
+    document.getElementById("loopTitle").textContent = likes.length === 4 ? (TITLES_ON[weekday()] || {})[state.hours] || TITLES[state.hours] : !likes.length ? "Your loop" :
       state.hours + " hours of " + (likes.length > 1 ? likes.slice(0, -1).join(", ") + " and " : "") + likes[likes.length - 1];
     document.getElementById("loopFacts").textContent = facts;
     document.getElementById("headsUp").textContent = heads;
@@ -1086,23 +1287,30 @@
     if (!b) return;
     state.cats[b.dataset.cat] = !state.cats[b.dataset.cat];
     b.setAttribute("aria-pressed", state.cats[b.dataset.cat]);
+    limitStarts();
     render();
   });
 
-  // From 11:00 a day longer than five hours reaches Harbourfront Centre too late: its building closes at 7 pm.
-  var lateStart = startAt.querySelector('option[value="660"]');
+  // Offer only the start times that find every door open. A day longer than five hours can't start at 11:00,
+  // and on Sundays the city opens late. The time a visitor asked for comes back when the day allows it again.
   function limitStarts() {
-    if (state.hours === 5) {
-      startAt.appendChild(lateStart);
-    } else {
-      if (startAt.value === lateStart.value) startAt.value = "630";
-      lateStart.remove();
-    }
-    state.start = Number(startAt.value);
+    var fits = [570, 600, 630, 660].filter(function (t) {
+      if (t === 660 && state.hours !== 5 || t === 570 && weekday() === 0) return false;
+      state.start = t;
+      return allOpen(plan());
+    });
+    state.start = fits.filter(function (t) { return t >= state.wish; })[0] || fits[fits.length - 1];
+    startAt.innerHTML = fits.map(function (t) { return '<option value="' + t + '">' + fmt(t) + "</option>"; }).join("");
+    startAt.value = state.start;
   }
 
+  dayAt.addEventListener("change", function () {
+    state.day = WEEKDATES[this.selectedIndex];
+    limitStarts();
+    render();
+  });
   startAt.addEventListener("change", function () {
-    state.start = Number(this.value);
+    state.start = state.wish = Number(this.value);
     render();
   });
 
