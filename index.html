@@ -914,8 +914,8 @@
       tag.textContent = s.tag;
       var w = tag.getComputedTextLength(), best = null;
       var side = s.side.length > 1 ? s.side[view === "half" ? 0 : 1] : s.side;
-      (side + "rltbT").split("").some(function (d) {
-        var left = d === "l" ? x - 33 - w : d === "r" ? x + 33 : Math.min(Math.max(x - w / 2, 6), MAP_W - 6 - w), base = d === "t" ? y - 34 : d === "T" ? y - 58 : d === "b" ? y + 48 : y + 8;
+      (side + "rltbTRL").split("").some(function (d) {
+        var left = d === "l" ? x - 33 - w : d === "r" ? x + 33 : d === "R" ? x + 22 : d === "L" ? x - 22 - w : Math.min(Math.max(x - w / 2, 6), MAP_W - 6 - w), base = d === "t" ? y - 34 : d === "T" ? y - 58 : d === "b" ? y + 48 : d === "R" || d === "L" ? y + 38 : y + 8; // R and L sit lower, off the corner of the pin
         var spot = [left, base - 20, left + w, base + 6], clear = left > 4 && left + w < MAP_W - 4 && spot[1] > 0 && spot[3] < f.h;
         for (var a = left; clear && a <= left + w; a += 6) clear = !hitsPin(a, base - 7, 11, i);
         clear = clear && !taken.some(function (b) { return spot[0] < b[2] + 6 && spot[2] > b[0] - 6 && spot[1] < b[3] + 2 && spot[3] > b[1] - 2; });
