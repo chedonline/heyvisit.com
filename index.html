@@ -553,13 +553,15 @@
   }
   var cityAt = picker("city", "City", Object.keys(CITIES).map(function (c) { return [c, CITIES[c]]; }));
   var hoursFor = picker("hours", "How long you have", [5, 9, 12, 24].map(function (h) { return [h, h + " hours"]; }), "12");
-  // The week ahead, on Toronto's calendar. By late morning the walk is for tomorrow. Dates are kept at noon UTC, clear of clock changes.
+  // The week ahead, on Toronto's calendar. Once today's last start has gone, the week begins tomorrow. Dates are kept at noon UTC, clear of clock changes.
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var NOW; // minutes past midnight in Toronto when the page opened. It stays put, so a walk under way keeps its times.
   var WEEKDATES = (function () {
     var now = {}, week = [];
-    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23" })
+    new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
       .formatToParts(new Date()).forEach(function (p) { now[p.type] = Number(p.value); });
-    for (var i = now.hour < 11 ? 0 : 1; week.length < 7; i++) {
+    NOW = now.hour * 60 + now.minute;
+    for (var i = NOW <= 660 ? 0 : 1; week.length < 7; i++) {
       var date = new Date(Date.UTC(now.year, now.month - 1, now.day + i, 12));
       week.push({ date: date, says: i === 0 ? "today" : i === 1 ? "tomorrow" : "on " + DAYS[date.getUTCDay()] });
     }
@@ -1293,12 +1295,25 @@
 
   // Offer only the start times that find every door open. A day longer than five hours can't start at 11:00,
   // and on Sundays the city opens late. The time a visitor asked for comes back when the day allows it again.
-  function limitStarts() {
+  function startsFor(day) {
+    var was = [state.day, state.start];
+    state.day = day;
     var fits = [570, 600, 630, 660].filter(function (t) {
-      if (t === 660 && state.hours !== 5 || t === 570 && weekday() === 0) return false;
+      if (t === 660 && state.hours !== 5 || t === 570 && weekday() === 0 || day.says === "today" && t < NOW) return false;
       state.start = t;
       return allOpen(plan());
     });
+    state.day = was[0];
+    state.start = was[1];
+    return fits;
+  }
+  function limitStarts() {
+    if (WEEKDATES[0].says === "today") { // too late today for a trip this long? Then it's tomorrow
+      var gone = !startsFor(WEEKDATES[0]).length;
+      dayAt.options[0].disabled = gone;
+      if (gone && state.day === WEEKDATES[0]) { state.day = WEEKDATES[1]; dayAt.selectedIndex = 1; }
+    }
+    var fits = startsFor(state.day);
     state.start = fits.filter(function (t) { return t >= state.wish; })[0] || fits[fits.length - 1];
     startAt.innerHTML = fits.map(function (t) { return '<option value="' + t + '">' + fmt(t) + "</option>"; }).join("");
     startAt.value = state.start;
