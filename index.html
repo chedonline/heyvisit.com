@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toronto on foot: a half-day or full-day walking loop | heyvisit</title>
+<title>Toronto on foot: a walk for the hours you have | heyvisit</title>
 <script src="playlog.js" data-site="heyvisit.com"></script>
-<meta name="description" content="A walking loop through Toronto that starts and ends at Union Station. Pick half a day or a full day and get every stop in order, with addresses, opening hours, real walking times and directions.">
+<meta name="description" content="Say how long you have in Toronto, from 5 hours to 24, and get a day on foot: every stop in order, with opening hours, real walking times and directions from where you are.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2272%22 rx=%2212%22 fill=%22white%22 stroke=%22%230b3fa8%22 stroke-width=%228%22/><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2222%22 fill=%22%230b3fa8%22/><path d=%22M38 42v36M38 62q0-9 11-9t11 9v16%22 fill=%22none%22 stroke=%22%230b3fa8%22 stroke-width=%2210%22/></svg>">
 <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -33,7 +33,7 @@
   /* ---------- the day, as a paragraph ---------- */
   .day {
     background: var(--sky); font-family: Fraunces, Georgia, serif; font-weight: 400;
-    padding: 24px 24px 0; display: flex; flex-direction: column; min-height: calc(100vh - 116px); min-height: calc(100svh - 116px);
+    padding: 24px 24px 0; display: flex; flex-direction: column; min-height: calc(100vh - 134px); min-height: calc(100svh - 134px);
   }
   .mark { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
   .mark small { font-size: inherit; font-weight: 400; margin-left: 10px; }
@@ -55,14 +55,18 @@
   .likes button[aria-pressed="false"] { text-decoration: line-through; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; }
   .bar {
     position: sticky; bottom: 0; z-index: 5; background: var(--sky);
-    border-top: 2px solid var(--ink); padding: 9px 24px calc(14px + env(safe-area-inset-bottom));
+    border-top: 2px solid var(--ink); padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
   }
-  .go { margin-top: 9px; }
+  .here:not(:empty) + .go { margin-top: 9px; }
   .go:empty { display: none; }
   .go .btn { min-height: 52px; }
-  .have {
-    font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 21px;
-  }
+  .here { font-family: Fraunces, Georgia, serif; font-weight: 400; font-size: 19px; line-height: 1.3; }
+  .here:empty { display: none; }
+  .here .word { font: inherit; }
+  .btn.locate { width: 100%; min-height: 48px; margin-top: 8px; background: #fff; color: var(--sign); border: 3px solid var(--sign); padding: 7px 15px 5px; font-size: 19px; text-align: left; }
+  .btn.locate::after { content: ""; flex: none; width: 18px; height: 18px; border: 3px solid var(--sign); border-radius: 50%; background: radial-gradient(var(--sign) 0 3.5px, transparent 4px); }
+  @media (hover: hover) { .btn.locate:hover { background: #e8eefb; } }
+  .locate[aria-busy="true"] { opacity: .7; }
 
   /* ---------- the signs on their post ---------- */
   .walk { position: relative; padding: 34px 22px 26px; overflow: hidden; }
@@ -102,7 +106,28 @@
   .parts { background: #fff; border-radius: 9px; padding: 12px 18px 10px; margin-top: 10px; font-size: 16px; }
   .parts a { display: inline-block; padding: 6px 14px 4px 0; font-weight: 800; }
 
+  .route.later { stroke-dasharray: 3 15; }
+  .you circle { fill: var(--thread); stroke: #fff; stroke-width: 5; }
   .steps { margin-top: 10px; }
+  .part { position: relative; padding: 8px 0 10px; }
+  .part .btn { margin-bottom: 8px; }
+  .part h3 { background: var(--sun); font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -.035em; padding: 14px 0 10px; }
+  .part + li, .steps > li + .part { margin-top: 0; }
+
+  /* ---------- a stop opened over the bottom of a phone ---------- */
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-height: 52vh; max-height: 52svh; overflow-y: auto; overscroll-behavior: contain;
+    background: var(--sun); border-top: 5px solid var(--post); padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  }
+  .sheet[hidden] { display: none; }
+  .sheet:focus { outline: 0; }
+  .sheet > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .sheet .sign .street-name { font-size: 30px; padding: 7px 8px 2px; }
+  .sheet .info { padding-bottom: 4px; }
+  .sheet-nav { position: sticky; top: -10px; z-index: 1; display: flex; gap: 8px; margin-top: -10px; margin-bottom: 0; padding: 10px 0 8px; background: var(--sun); }
+  .sheet-nav button { min-height: 44px; min-width: 44px; padding: 8px 12px 6px; background: var(--post); color: #fff; border-radius: 9px; font-weight: 800; line-height: 1; }
+  .sheet-nav button:last-child { margin-left: auto; }
+
   .leg {
     width: max-content; margin: 0 auto; padding: 9px 12px 6px; background: var(--sun);
     font-size: 16px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums;
@@ -140,27 +165,35 @@
 
   /* ---------- wide: the paragraph stays put beside the signs ---------- */
   @media (min-width: 700px) and (min-height: 600px) { .para { font-size: 44px; } }
-  @media (min-width: 1100px) and (min-height: 720px) {
-    .page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(430px, 1fr); }
+  @media (min-width: 1100px) and (min-height: 700px) {
+    .page { display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
     .left { background: var(--sky); }
-    .day { min-height: auto; padding: 36px 48px 0; }
-    .para { font-size: clamp(28px, min(3.05vw, 4.2vh), 52px); line-height: 1.24; margin: 28px 0 24px; max-width: 24em; }
-    .bar { margin: 0 48px; padding: 12px 0 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
-    .go { margin: 0; }
-    .go .btn { padding-right: 20px; gap: 20px; }
-    .open-loop { display: none; } /* the same button is in the bar, always in view */
-    .asks p, .have { font-size: 22px; }
-    .walk { padding: 40px 36px; }
-    .to-day { display: none; }
-    .sign .street-name { font-size: 50px; }
-    footer { grid-template-columns: 1fr auto; gap: 40px; padding: 20px 48px; }
-    .stay-put { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; }
-    .stay-put .day { flex: 1; }
-  }
-  @media (min-width: 1100px) and (min-height: 720px) and (max-height: 780px) {
-    .day { padding-top: 26px; }
-    .para { font-size: clamp(24px, min(2.7vw, 3.8vh), 30px); margin: 18px 0 16px; }
-    .bar { padding: 8px 0 16px; }
+    .stay-put { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+    .day { flex: 1; min-height: 0; padding: 32px 30px 0; }
+    /* a long day on a low screen scrolls inside itself, so what you like and the buttons stay in view */
+    .para { flex: 0 1 auto; min-height: 0; overflow-y: auto; font-size: clamp(20px, min(2.05vw, 3.6vh), 46px); line-height: 1.26; margin: 18px 0 14px; padding: 4px 6px; }
+    .para.long { font-size: clamp(19px, min(1.8vw, 3.2vh), 40px); }
+    .mark, .asks { padding-left: 6px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .here { flex: 1 0 100%; }
+    .here:not(:empty) + .go { margin: 0; }
+    .go, .btn.locate { flex: 1 1 auto; width: auto; margin: 0; }
+    .bar .btn { min-height: 48px; padding: 7px 13px 5px; font-size: 17px; white-space: nowrap; }
+    .asks p { font-size: 19px; }
+    .bar { margin: 0 36px; padding: 14px 0 24px; }
+    .walk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; padding: 0 28px; overflow: visible; }
+    .walk::before { display: none; }
+    .walk > * { max-width: none; margin: 0; }
+    /* the map stays put; the signs move beside it */
+    .mapside { position: sticky; top: 0; padding: 32px 0 20px; }
+    .board h2 { font-size: 27px; }
+    .steps { position: relative; padding: 32px 0; min-height: 100vh; }
+    .steps::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 22px; margin-left: -11px; background: var(--post); }
+    .steps > li { position: relative; }
+    .step { scroll-margin: 32px; }
+    .sign .street-name { font-size: clamp(38px, 3.2vw, 54px); }
+    .to-day, .open-loop { display: none; } /* the Google Maps button is on the left, always in view */
+    footer { grid-template-columns: 1fr auto; gap: 40px; padding: 20px 36px; }
   }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -179,15 +212,15 @@
       </div>
     </section>
     <div class="bar">
-    <p class="have" id="tripPills" role="group" aria-label="Trip length">I have
-      <button class="word" data-trip="day" aria-pressed="true">a full day</button> or
-      <button class="word" data-trip="half" aria-pressed="false">half a day</button> here.</p>
+    <p class="here" id="here" role="status"></p>
     <p class="go" id="go"></p>
+    <button class="btn locate" id="locate">Start from where I am</button>
     </div>
   </div></div>
 
   <main class="walk">
-    <section class="board">
+    <div class="mapside">
+    <section class="board" id="board">
       <h2 id="loopTitle">Your loop</h2>
       <p class="facts" id="loopFacts"></p>
       <svg id="map" viewBox="0 0 670 497" role="group" aria-label="Map of downtown Toronto with your loop"></svg>
@@ -195,12 +228,16 @@
       <p class="heads-up" id="headsUp"></p>
     </section>
     <div class="open-loop" id="openLoop"></div>
+    </div>
     <ol class="steps" id="steps"></ol>
   </main>
 </div>
 
+<!-- On a phone a stop opens here, over the bottom of the screen, so the map stays where it is. -->
+<aside class="sheet" id="sheet" role="dialog" aria-labelledby="sheetName" hidden></aside>
+
 <footer>
-  <p>Hours checked December 2026. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  <p>Hours checked December 2026. They change on holidays, so tap a stop's hours before you set out. Walking distances use map data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. If you share your location, it stays in your browser until you open Google Maps with it.</p>
   <p><a href="https://charleslim.net">Built by Charles Lim</a></p>
 </footer>
 
@@ -240,7 +277,7 @@
       link: "https://harbourfrontcentre.com/program/skate/",
       whyGo: "In winter you can skate beside the lake for free, and rent skates for $15 if yours are at home. The Power Plant next door is free all year, so you can step out of the wind and into a room of contemporary art without buying a ticket." },
     cntower: { at: [43.6426, -79.3868], tag: "CN Tower", side: "l", name: "CN Tower", cats: ["culture"], dwell: 60,
-      street: "Bremner Blvd", says: ["stand on the glass floor of the ", "CN Tower"],
+      street: "Bremner Blvd", says: ["stand on the glass floor of the ", "CN Tower"], evening: "look out over the city from the ",
       address: "290 Bremner Blvd",
       hours: "Daily 10 to 11, last entry 9 pm",
       link: "https://www.cntower.ca/plan-your-visit/tickets-and-hours/hours",
@@ -282,7 +319,7 @@
       link: "https://resoluterecords.ca/",
       whyGo: "You could browse this strip for two kilometres, but the stretch between the park and Bathurst Street is on your way. Stop at Resolute Records, a new-vinyl shop that puts out fresh arrivals every Friday, and see what's in the window next door." },
     cityhall: { at: [43.65245, -79.38355], tag: "City Hall", side: "t", name: "Nathan Phillips Square", cats: ["outdoors", "culture"], dwell: 25,
-      street: "Queen St W", says: ["find a piece of the Berlin Wall at ", "City Hall"],
+      street: "Queen St W", says: ["find a piece of the Berlin Wall at ", "City Hall"], evening: "see the TORONTO sign lit up at ",
       address: "100 Queen St W",
       hours: "Open every day, free. Rink daily 10 to 10 in winter",
       link: "https://www.toronto.ca/services-payments/venues-facilities-bookings/booking-city-facilities/city-squares/nathan-phillips-square/whats-there-at-nathan-phillips-square/",
@@ -363,12 +400,44 @@
       fcso: "stl, ago, chinatown, kensington, bellwoods, queenwest, graffiti, cntower, harbour"
     }
   };
-  var TITLES = { half: "Half day: the old town and the lake", day: "Full day: the market, the art and the west side" }; // for everything switched on
+  // 12 and 24 hours: a day, an evening after a rest at Union, and with 24 hours the next morning.
+  var LONG = {
+    f:    "stl 75, chinatown 70, kensington 90 | well 75",
+    c:    "cityhall 45, ago 150, graffiti 30, harbour 60 | cntower 75 | musicgarden 30",
+    s:    "stl 75, kensington 90, queenwest 75, well 75 | distillery 90",
+    o:    "sugar 40, harbour 60, bellwoods 45 | cityhall 45 | musicgarden 30",
+    fc:   "stl 50, ago 95, chinatown 55, kensington 55, graffiti 25, harbour 40 | well 55, cntower 75 | musicgarden 30",
+    fs:   "stl 50, distillery 80, chinatown 55, kensington 55, queenwest 50 | well 75",
+    fo:   "stl 55, sugar 35, harbour 40, bellwoods 35, kensington 60, chinatown 55 | well 70, cityhall 45 | musicgarden 30",
+    cs:   "cityhall 35, ago 90, kensington 50, queenwest 45, graffiti 25, well 45, harbour 35 | cntower 75 | musicgarden 30",
+    co:   "cityhall 45, ago 140, graffiti 30, bellwoods 45, harbour 55 | cntower 75 | sugar 30",
+    so:   "stl 55, sugar 35, harbour 45, bellwoods 35, queenwest 55, kensington 65 | distillery 90 | musicgarden 30",
+    fcs:  "stl 45, ago 80, chinatown 50, kensington 45, queenwest, graffiti, harbour | well 55, cntower 75 | musicgarden 30",
+    fco:  "stl, ago, chinatown, kensington, bellwoods, graffiti, cntower, harbour | well 70, cityhall 45 | sugar 30",
+    fso:  "stl 70, chinatown 55, kensington 50, queenwest 45, bellwoods 30, harbour 40 | well 70, cityhall 45 | sugar 30",
+    cso:  "cityhall 35, ago 90, kensington 50, queenwest 45, bellwoods 30, graffiti 25, harbour 40 | cntower 75 | sugar 30",
+    fcso: "stl, ago, chinatown, kensington, bellwoods, queenwest, graffiti, cntower, harbour | well 55, cityhall 35 | sugar 30"
+  };
+  // The cities on offer. A city goes in here once it has stops and loops of its own.
+  var CITIES = { toronto: "Toronto" };
+  var TITLES = { 5: "5 hours: the old town and the lake", 9: "9 hours: the market, the art and the west side",
+    12: "12 hours: the west side by day, City Hall by night", 24: "24 hours: a day, a night and a morning by the lake" }; // for everything switched on
   var LIKES = { food: "food", culture: "culture", shopping: "shops", outdoors: "fresh air" };
 
-  var state = { trip: "day", start: 9 * 60 + 30, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null };
-  var stays = {}; // minutes at each stop of the loop on screen
+  var state = { hours: 12, start: 9 * 60 + 30, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null, sheet: false, here: null };
 
+  // The words you can change in the paragraph. They are made once and moved into each new paragraph.
+  function picker(id, label, options, value) {
+    var s = document.createElement("select");
+    s.id = id;
+    s.className = "word";
+    s.setAttribute("aria-label", label);
+    s.innerHTML = options.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("");
+    if (value) s.value = value;
+    return s;
+  }
+  var cityAt = picker("city", "City", Object.keys(CITIES).map(function (c) { return [c, CITIES[c]]; }));
+  var hoursFor = picker("hours", "How long you have", [5, 9, 12, 24].map(function (h) { return [h, h + " hours"]; }), "12");
   var startAt = document.createElement("select");
   startAt.id = "startAt";
   startAt.className = "word";
@@ -551,9 +620,9 @@
   var MAP_W = 670, view = "day";
   // Loops that stay in the east get the closer map, loops that reach both ends of town the widest one.
   function pickView(route) {
-    if (route.length < 2) { view = state.trip; return; }
+    if (route.length < 2) { view = state.hours === 5 ? "half" : "day"; return; }
     var lons = route.map(function (id) { return STOPS[id].at[1]; }), west = Math.min.apply(null, lons), east = Math.max.apply(null, lons);
-    view = west > -79.388 ? "half" : east > -79.368 ? "wide" : "day";
+    view = west > -79.388 ? "half" : east > -79.365 ? "wide" : "day";
   }
   function frame() {
     var f = MAP.frames[view], squeeze = Math.cos((f[0] + f[2]) / 2 * Math.PI / 180); // a degree east is shorter than a degree north
@@ -611,10 +680,13 @@
     if (id === "well") return "The Well Toronto, 486 Front St W, Toronto, ON";
     return STOPS[id].name + ", " + STOPS[id].address + ", Toronto, ON";
   }
-  function mapsUrl(ids) {
-    var q = "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=" + encodeURIComponent(place(ids[ids.length - 1]));
-    if (ids.length > 1) q += "&origin=" + encodeURIComponent(place(ids[0]));
-    if (ids.length > 2) q += "&waypoints=" + encodeURIComponent(ids.slice(1, -1).map(place).join("|"));
+  // From the first of the places to the last, or from where the visitor is through all of them.
+  function mapsUrl(ids, here, by) {
+    var q = "https://www.google.com/maps/dir/?api=1" + (by === "" ? "" : "&travelmode=" + (by || "walking")) + "&destination=" + encodeURIComponent(place(ids[ids.length - 1]));
+    if (here) q += "&origin=" + here.lat.toFixed(5) + "%2C" + here.lon.toFixed(5);
+    else if (ids.length > 1) q += "&origin=" + encodeURIComponent(place(ids[0]));
+    var between = ids.slice(here ? 0 : 1, -1);
+    if (between.length) q += "&waypoints=" + encodeURIComponent(between.map(place).join("|"));
     return q;
   }
 
@@ -626,47 +698,57 @@
   function clock(min) { return fmt(min) + ((Math.floor(min / 60) % 24) < 12 ? " am" : " pm"); }
 
   function liked() { return Object.keys(LIKES).filter(function (c) { return state.cats[c]; }); }
-  function activeRoute() {
-    var key = liked().map(function (c) { return c[0]; }).join(""), route = ["union"];
-    stays = { union: 0 };
-    if (key) LOOPS[state.trip][key].split(", ").forEach(function (stop) {
-      var part = stop.split(" ");
-      route.push(part[0]);
-      stays[part[0]] = Number(part[1]) || STOPS[part[0]].dwell;
-    });
-    return route;
-  }
-
-  function computeTimes(route) {
-    var t = state.start, times = {};
-    for (var i = 0; i < route.length; i++) {
-      if (i > 0) t += walkMin(route[i - 1], route[i]);
-      times[route[i]] = t;
-      t += stays[route[i]];
+  // The day as one, two or three walks, each from Union and back: { name, route, stays, times, leave, end }.
+  function plan() {
+    var key = liked().map(function (c) { return c[0]; }).join("");
+    if (!key) return [walk("day", "", state.start)];
+    if (state.hours < 12) return [walk("day", LOOPS[state.hours === 5 ? "half" : "day"][key], state.start)];
+    var rows = LONG[key].split(" | "), day = walk("day", rows[0], state.start);
+    var parts = [day, walk("evening", rows[1], Math.ceil((day.end + 40) / 15) * 15)]; // at least 40 minutes off your feet
+    if (state.hours === 24 && rows[2]) {
+      var due = state.start + 24 * 60, length = walk("morning", rows[2], 0).end;
+      parts.push(walk("morning", rows[2], Math.floor((due - 15 - length) / 15) * 15));
     }
-    var back = route.length > 1 ? walkMin(route[route.length - 1], route[0]) : 0;
-    return { times: times, end: t + back };
+    return parts;
+  }
+  function walk(name, row, leave) {
+    var p = { name: name, route: ["union"], stays: { union: 0 }, times: {}, leave: leave }, t = leave;
+    if (row) row.split(", ").forEach(function (stop) {
+      var bits = stop.split(" ");
+      p.route.push(bits[0]);
+      p.stays[bits[0]] = Number(bits[1]) || STOPS[bits[0]].dwell;
+    });
+    p.route.forEach(function (id, i) {
+      if (i) t += walkMin(p.route[i - 1], id);
+      p.times[id] = t;
+      t += p.stays[id];
+    });
+    p.end = p.route.length > 1 ? t + walkMin(p.route[p.route.length - 1], "union") : t;
+    return p;
   }
 
   function render() {
-    var route = activeRoute();
-    if (route.indexOf(state.sel) < 0) state.sel = null;
+    var parts = plan(), route = ["union"];
+    parts.forEach(function (p) { route = route.concat(p.route.slice(1)); });
+    if (route.length < 2 || route.indexOf(state.sel) < 0) { state.sel = null; state.sheet = false; }
     pickView(route);
-    var tt = computeTimes(route), f = frame();
+    var f = frame();
 
     drawBase(f);
     if (dyn) dyn.remove();
     dyn = el("g", {});
 
-    // the walk itself, street by street, back to where it started
-    if (route.length > 1) {
-      el("path", { d: route.map(function (id, i) {
-        return pathOf(legLine(id, route[(i + 1) % route.length]), f);
-      }).join(""), class: "route" }, dyn);
-    }
+    // the walks, street by street, back to where they started; the later ones are dotted
+    if (route.length > 1) parts.slice().reverse().forEach(function (p) {
+      el("path", { d: p.route.map(function (id, i) {
+        return pathOf(legLine(id, p.route[(i + 1) % p.route.length]), f);
+      }).join(""), class: "route" + (p.name === "day" ? "" : " later") }, dyn);
+    });
 
     // pins, each with its name on the first side that is clear of the other pins and names
     var pins = route.map(function (id) { return f.xy(STOPS[id].at[0], STOPS[id].at[1]); }), taken = [];
+    var you = state.here && f.xy(state.here.lat, state.here.lon);
+    if (you && (you[0] < 14 || you[1] < 14 || you[0] > MAP_W - 14 || you[1] > f.h - 14)) you = null;
     function hitsPin(x, y, gap, but) { // is a point within reach of a pin?
       return pins.some(function (p, i) { return i !== but && Math.hypot(p[0] - x, p[1] - y) < 25 + gap; });
     }
@@ -686,7 +768,7 @@
         var left = d === "l" ? x - 33 - w : d === "r" ? x + 33 : Math.min(Math.max(x - w / 2, 6), MAP_W - 6 - w), base = d === "t" ? y - 34 : d === "T" ? y - 58 : d === "b" ? y + 48 : y + 8;
         var spot = [left, base - 20, left + w, base + 6], clear = left > 4 && left + w < MAP_W - 4 && spot[1] > 0 && spot[3] < f.h;
         for (var a = left; clear && a <= left + w; a += 6) clear = !hitsPin(a, base - 7, 11, i);
-        clear = clear && !taken.some(function (b) { return spot[0] < b[2] + 6 && spot[2] > b[0] - 6 && spot[1] < b[3] + 4 && spot[3] > b[1] - 4; });
+        clear = clear && !taken.some(function (b) { return spot[0] < b[2] + 6 && spot[2] > b[0] - 6 && spot[1] < b[3] + 2 && spot[3] > b[1] - 2; });
         if (clear || !best) best = spot.concat(base);
         return clear;
       });
@@ -694,11 +776,18 @@
       tag.setAttribute("x", best[0]);
       tag.setAttribute("y", best[4]);
       el("circle", { cx: x, cy: y, r: 25 }, g);
+      g.setAttribute("data-pin", id);
       el("text", { x: x, y: y + 9, class: "num" }, g).textContent = id === "union" ? "U" : String(i);
       if (!opens) return;
       g.addEventListener("click", function () { visit(id); });
       g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); visit(id); } });
     });
+
+    if (you) {
+      var dot = el("g", { class: "you", role: "img", "aria-label": "You are here" }, dyn);
+      el("circle", { cx: you[0], cy: you[1], r: 13 }, dot);
+      taken.push([you[0] - 14, you[1] - 14, you[0] + 14, you[1] + 14]);
+    }
 
     // street names, where the stops leave room for them
     var pinsLayer = dyn.querySelector(".pin");
@@ -714,39 +803,93 @@
       }
     });
 
-    renderPara(route, tt);
-    renderSteps(route, tt);
-    renderSummary(route, tt);
+    renderPara(parts);
+    renderSteps(parts, route);
+    renderSheet(parts, route);
+    renderSummary(parts, route);
+    renderGo(parts);
   }
 
-  // Open a stop's sign and bring it into view.
+  /* ---------- opening a stop ---------- */
+  // The map never moves away. With room beside it, the sign opens in the column next to the map.
+  // On a phone it opens over the bottom of the screen.
+  var beside = window.matchMedia("(min-width: 1100px) and (min-height: 700px)");
+  var sheet = document.getElementById("sheet"), cameFrom = null;
   function visit(id) {
+    if (!beside.matches && !state.sheet) cameFrom = document.activeElement && document.activeElement.closest("#map") ? "map" : "para";
     state.sel = id;
+    state.sheet = !beside.matches;
     render();
-    var step = document.getElementById("step-" + id);
-    step.focus({ preventScroll: true });
-    step.scrollIntoView({ block: "start" });
+    remember(id);
+    if (beside.matches) {
+      var step = document.getElementById("step-" + id);
+      step.focus({ preventScroll: true });
+      step.scrollIntoView({ block: "start" });
+    } else {
+      sheet.scrollTop = 0;
+      sheet.focus({ preventScroll: true });
+      if (cameFrom === "map") keepMapInSight();
+    }
   }
+  // Only as far as it takes for the sheet not to cover the map.
+  function keepMapInSight() {
+    var m = svg.getBoundingClientRect(), room = window.innerHeight - sheet.offsetHeight;
+    var by = m.bottom > room ? Math.min(m.bottom - room + 8, m.top - 8) : m.top < 0 ? m.top - 8 : 0;
+    if (Math.abs(by) > 1) window.scrollBy({ top: by });
+  }
+  function closeSheet() {
+    var id = state.sel;
+    state.sel = null;
+    state.sheet = false;
+    render();
+    remember("");
+    var back = document.querySelector(cameFrom === "map" ? '#map [data-pin="' + id + '"]' : '#para [data-stop="' + id + '"]') || document.querySelector('#map [data-pin="' + id + '"]');
+    if (back) back.focus({ preventScroll: true });
+  }
+  // The open stop is in the address, so a link can point to it: heyvisit.com/#ago
+  function remember(id) {
+    try { history.replaceState(null, "", id ? "#" + id : location.pathname + location.search); } catch (e) { /* the page works without it */ }
+  }
+  beside.addEventListener("change", function () { state.sheet = false; render(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.sheet) closeSheet(); });
+  sheet.addEventListener("click", function (e) {
+    var go = e.target.closest("[data-go]");
+    if (go) return visit(go.dataset.go);
+    if (e.target.closest("[data-close]")) closeSheet();
+  });
 
   /* ---------- the day as a paragraph ---------- */
   var JOIN = [", then ", " and "];
-  function renderPara(route, tt) {
-    var stops = route.slice(1), html = "Leave Union at <span id=\"startSlot\"></span>. ";
-    if (!stops.length) html += "Then what? Pick something you like below.";
+  function capital(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function sentences(p) {
+    var stops = p.route.slice(1), out = "";
     for (var i = 0; i < stops.length; i += 2) {
-      var pair = stops.slice(i, i + 2).map(function (id) { return phrase(id, id === stops[stops.length - 1]); });
-      var line = pair.join(JOIN[(i / 2) % 2]);
-      html += line.charAt(0).toUpperCase() + line.slice(1) + ". ";
+      out += capital(stops.slice(i, i + 2).map(function (id) { return phrase(id, p.name, id === stops[stops.length - 1]); }).join(JOIN[(i / 2) % 2])) + ". ";
     }
-    if (stops.length) html += "You're back at Union by " + fmt(tt.end) + ".";
-    var para = document.getElementById("para"), focused = document.activeElement === startAt;
-    para.innerHTML = html.replace(/(<button[^>]*>[^<]*<\/button>)([,.])/g, "<span class=\"hold\">$1$2</span>"); // keep the comma with its word
-    document.getElementById("startSlot").replaceWith(startAt);
-    if (focused) startAt.focus({ preventScroll: true });
+    return out;
   }
-  function phrase(id, last) {
+  function renderPara(parts) {
+    var day = parts[0], html = 'I\'m in <i data-slot="city"></i> for <i data-slot="hours"></i>. Leave Union at <i data-slot="start"></i>. ';
+    if (day.route.length < 2) html += "Then what? Pick something you like below.";
+    else {
+      html += sentences(day) + "You're back at Union by " + fmt(day.end) + ". ";
+      parts.slice(1).forEach(function (p) {
+        html += (p.name === "evening" ? "In the evening, leave again at " : "Tomorrow, leave at ") + fmt(p.leave) + ". " + sentences(p) + "You're back by " + fmt(p.end) + ". ";
+      });
+      if (state.hours === 24 && parts.length < 3) html += "Tomorrow, sleep in.";
+    }
+    var para = document.getElementById("para"), focused = document.activeElement;
+    para.className = "para" + (parts.length > 1 ? " long" : "");
+    para.innerHTML = html.replace(/((?:<button[^>]*>[^<]*<\/button>)|(?:<i [^>]*><\/i>))([,.])/g, '<span class="hold">$1$2</span>'); // keep the comma with its word
+    [["city", cityAt], ["hours", hoursFor], ["start", startAt]].forEach(function (s) {
+      para.querySelector('[data-slot="' + s[0] + '"]').replaceWith(s[1]);
+      if (focused === s[1]) s[1].focus({ preventScroll: true });
+    });
+  }
+  function phrase(id, when, last) {
     var s = STOPS[id], says = s.says;
-    return (last && s.atEnd || !state.cats.food && s.notFood || says[0]) + '<button class="word' + (id === state.sel ? " sel" : "") + '" data-stop="' + id + '">' + says[1] + "</button>";
+    return (when === "evening" && s.evening || last && when === "day" && s.atEnd || !state.cats.food && s.notFood || says[0]) +
+      '<button class="word' + (id === state.sel ? " sel" : "") + '" data-stop="' + id + '">' + says[1] + "</button>";
   }
   document.getElementById("para").addEventListener("click", function (e) {
     var b = e.target.closest("[data-stop]");
@@ -762,97 +905,180 @@
     return '<p class="leg">' + walkMin(a, b) + " min walk, " + km(metres(a, b)) + "</p>";
   }
 
-  function renderSteps(route, tt) {
+  /* ---------- the signs ---------- */
+  function face(id, n, time, name) {
+    return '<span class="band"><span' + (name ? ' id="' + name + '"' : "") + ">" + (n ? n + ". " : "") + STOPS[id].name + "</span><span>" + fmt(time) + "</span></span>" +
+      '<span class="street-name">' + STOPS[id].street + "</span>";
+  }
+  function about(id, p) {
+    var s = STOPS[id], far = state.here && distance(state.here, s.at);
+    return '<div class="card"><h3>' + s.name + "</h3>" +
+      '<p class="whygo">' + s.whyGo + "</p>" +
+      '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p></div>" +
+      '<p class="plate"><span class="arrive">' + clock(p.times[id]).replace(/ (am|pm)/, " <small>$1</small>") + "</span>" +
+      (id === "union" ? "<span>Start here</span>" : '<span class="stay">Stay about ' + p.stays[id] + " min</span>") + "</p>" +
+      link(mapsUrl([id], state.here), far !== null && far < WALKABLE ? "Walk me there, " + onFoot(far) + " min" : "Walk me there", "btn", "Walk me to " + s.name + " in Google Maps");
+  }
+  var NAMES = { day: "The day", evening: "The evening", morning: "Tomorrow morning" };
+  function renderSteps(parts, route) {
     var list = document.getElementById("steps");
     if (route.length < 2) {
       list.innerHTML = '<li class="empty">Nothing on this loop matches yet. Turn on another interest to fill the day.</li>';
       return;
     }
-    list.innerHTML = route.map(function (id, i) {
-      var s = STOPS[id], home = id === "union", open = id === state.sel, next = route[(i + 1) % route.length];
-      return "<li>" +
-        '<div class="step" id="step-' + id + '" tabindex="-1">' +
-        '<button class="sign" data-stop="' + id + '" aria-expanded="' + open + '" aria-controls="info-' + id + '">' +
-        '<span class="band"><span>' + (home ? "" : i + ". ") + s.name + "</span><span>" + fmt(tt.times[id]) + "</span></span>" +
-        '<span class="street-name">' + s.street + "</span></button>" +
-        '<div class="info" id="info-' + id + '"' + (open ? "" : " hidden") + ">" +
-        '<div class="card"><h3>' + s.name + "</h3>" +
-        '<p class="whygo">' + s.whyGo + "</p>" +
-        '<p class="place">' + s.address + "<br>" + link(s.link, s.hours) + "</p></div>" +
-        '<p class="plate"><span class="arrive">' + clock(tt.times[id]).replace(/ (am|pm)/, " <small>$1</small>") + "</span>" +
-        (home ? "<span>Start here</span>" : '<span class="stay">Stay about ' + stays[id] + " min</span>") + "</p>" +
-        link(mapsUrl([id]), "Walk me there", "btn", "Walk me to " + s.name + " in Google Maps") +
-        (next === "union" ? "" : '<button class="next" data-next="' + next + '">Next: ' + STOPS[next].name + "</button>") +
-        '<button class="next to-day" data-day>Back to the whole day</button>' +
-        "</div></div>" + leg(id, next) + "</li>";
-    }).join("") +
-      '<li><div class="sign"><span class="band"><span>Back at Union Station</span><span>' + fmt(tt.end) + "</span></span>" +
-      '<span class="street-name">' + STOPS.union.street + "</span></div></li>";
+    list.innerHTML = parts.map(function (p) {
+      var head = parts.length < 2 ? "" : '<li class="part"><h3>' + NAMES[p.name] + ", from " + clock(p.leave) + "</h3>" +
+        (p.name === "day" ? "" : link(mapsUrl(p.route.concat("union")), "Walk the " + p.name + " in Google Maps", "btn")) + "</li>";
+      return head + p.route.map(function (id, i) {
+        var home = id === "union", next = p.route[(i + 1) % p.route.length], open = id === state.sel && !state.sheet;
+        if (home && p.name !== "day") return '<li><div class="sign">' + face(id, 0, p.leave) + "</div>" + leg(id, next) + "</li>";
+        return "<li>" +
+          '<div class="step" id="step-' + id + '" tabindex="-1">' +
+          '<button class="sign" data-stop="' + id + '" aria-expanded="' + open + '" aria-controls="info-' + id + '">' + face(id, route.indexOf(id), p.times[id]) + "</button>" +
+          '<div class="info" id="info-' + id + '"' + (open ? "" : " hidden") + ">" + about(id, p) +
+          (next === "union" ? "" : '<button class="next" data-next="' + next + '">Next: ' + STOPS[next].name + "</button>") +
+          '<button class="next to-day" data-day>Back to the whole day</button>' +
+          "</div></div>" + leg(id, next) + "</li>";
+      }).join("") +
+        '<li><div class="sign"><span class="band"><span>Back at Union Station</span><span>' + fmt(p.end) + "</span></span>" +
+        '<span class="street-name">' + STOPS.union.street + "</span></div></li>";
+    }).join("");
   }
   document.getElementById("steps").addEventListener("click", function (e) {
     var next = e.target.closest("[data-next]"), sign = e.target.closest("button.sign");
-    if (next) return visit(next.dataset.next);
     if (e.target.closest("[data-day]")) {
       var word = document.querySelector("#para .sel") || startAt;
       word.focus({ preventScroll: true });
       return window.scrollTo(0, 0);
     }
-    if (!sign) return;
-    // Opening or closing in place: the sign that was tapped stays under the finger.
-    var id = sign.dataset.stop, before = sign.getBoundingClientRect().top;
-    state.sel = state.sel === id ? null : id;
+    if (!sign && !next) return;
+    // In the list, signs open in place: the one that was tapped stays under the finger.
+    var id = sign ? sign.dataset.stop : next.dataset.next, before = sign && sign.getBoundingClientRect().top;
+    state.sel = sign && state.sel === id && !state.sheet ? null : id;
+    state.sheet = false;
     render();
-    sign = document.querySelector("#step-" + id + " .sign");
-    window.scrollBy({ top: sign.getBoundingClientRect().top - before, behavior: "instant" });
-    sign.focus({ preventScroll: true });
+    remember(state.sel);
+    var step = document.getElementById("step-" + id);
+    if (sign) window.scrollBy({ top: step.getBoundingClientRect().top - before, behavior: "instant" });
+    else step.scrollIntoView({ block: "start" });
+    step.querySelector(".sign").focus({ preventScroll: true });
   });
 
-  function renderSummary(route, tt) {
-    var stops = route.length - 1, facts = "", heads = "", open = "", go = "";
+  function renderSheet(parts, route) {
+    sheet.hidden = !state.sheet;
+    if (!state.sheet) { sheet.innerHTML = ""; return; }
+    var id = state.sel, i = route.indexOf(id), p = parts.filter(function (q) { return q.route.indexOf(id) >= 0; })[0];
+    sheet.tabIndex = -1;
+    sheet.innerHTML = '<div class="sheet-nav">' +
+      (i ? '<button data-go="' + route[i - 1] + '" aria-label="Previous stop, ' + STOPS[route[i - 1]].name + '">← Back</button>' : "") +
+      (i < route.length - 1 ? '<button data-go="' + route[i + 1] + '" aria-label="Next stop, ' + STOPS[route[i + 1]].name + '">Next →</button>' : "") +
+      '<button data-close aria-label="Close this stop">Close</button></div>' +
+      '<div class="sign">' + face(id, i, p.times[id], "sheetName") + '</div><div class="info">' + about(id, p) + "</div>";
+  }
+
+  function renderSummary(parts, route) {
+    var stops = route.length - 1, facts = "", heads = "", open = "", day = parts[0], last = parts[parts.length - 1];
     if (stops > 0) {
       var m = 0;
-      route.forEach(function (id, i) { m += metres(id, route[(i + 1) % route.length]); });
-      var mins = tt.end - state.start;
+      parts.forEach(function (p) { p.route.forEach(function (id, i) { m += metres(id, p.route[(i + 1) % p.route.length]); }); });
+      var mins = day.end - state.start;
       facts = stops + (stops === 1 ? " stop" : " stops") + ", " + (m / 1000).toFixed(1) + " km on foot, " +
-        Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") + ", back at Union by " + clock(tt.end);
+        (parts.length < 2 ? Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") + ", back at Union by " + clock(last.end)
+          : "done by " + clock(last.end) + (last.name === "morning" ? " tomorrow" : ""));
+      if (parts.length > 1) facts += ". The " + parts.slice(1).map(function (p) { return p.name; }).join(" and ") + (parts.length > 2 ? " are" : " is") + " dotted.";
 
       var market = route.indexOf("stl") > 0, gallery = route.indexOf("ago") > 0;
       if (market || gallery) {
         heads = "Skip Mondays: " + (market && gallery ? "the market and the gallery are" : market ? "the market is" : "the gallery is") + " closed.";
         if (market && state.start < 600) heads += " On Sundays the market opens at 10, so start then.";
       }
-      if (tt.times.distillery < 660) heads += (heads ? " " : "") + "The Distillery's shops open at 11 on Sundays.";
+      if (day.times.distillery < 660) heads += (heads ? " " : "") + "The Distillery's shops open at 11 on Sundays.";
 
-      var loop = route.concat("union");
-      open = link(mapsUrl(loop), "Open the whole loop in Google Maps", "btn");
-      go = link(mapsUrl(loop), "Walk it in Google Maps", "btn");
+      var loop = day.route.concat("union");
+      open = link(mapsUrl(loop), parts.length > 1 ? "Open the day in Google Maps" : "Open the whole loop in Google Maps", "btn");
       // Google Maps takes up to three stops between start and finish in a phone browser.
       if (loop.length > 5) {
-        var parts = "";
+        var pieces = "";
         for (var i = 0; i < loop.length - 1; i += 4) {
           var to = Math.min(i + 4, loop.length - 1);
-          parts += link(mapsUrl(loop.slice(i, to + 1)),
+          pieces += link(mapsUrl(loop.slice(i, to + 1)),
             (i === 0 ? "Union" : "Stop " + i) + " to " + (to === loop.length - 1 ? "Union" : "stop " + to)) + " ";
         }
-        open += '<p class="parts">If your phone drops some stops, open it in parts:<br>' + parts + "</p>";
+        open += '<p class="parts">If your phone drops some stops, open it in parts:<br>' + pieces + "</p>";
       }
     }
-    var likes = liked().map(function (c) { return LIKES[c]; }), whole = state.trip === "half" ? "Half a day" : "A full day";
-    document.getElementById("loopTitle").textContent = likes.length === 4 ? TITLES[state.trip] : !likes.length ? "Your loop" :
-      whole + " of " + (likes.length > 1 ? likes.slice(0, -1).join(", ") + " and " : "") + likes[likes.length - 1];
+    var likes = liked().map(function (c) { return LIKES[c]; });
+    document.getElementById("loopTitle").textContent = likes.length === 4 ? TITLES[state.hours] : !likes.length ? "Your loop" :
+      state.hours + " hours of " + (likes.length > 1 ? likes.slice(0, -1).join(", ") + " and " : "") + likes[likes.length - 1];
     document.getElementById("loopFacts").textContent = facts;
     document.getElementById("headsUp").textContent = heads;
     document.getElementById("openLoop").innerHTML = open;
-    document.getElementById("go").innerHTML = go;
   }
 
+  /* ---------- from where you are ---------- */
+  var WALKABLE = 3000, STREETS = 1.3; // streets are about a third longer than a straight line
+  var locate = document.getElementById("locate"), hereSays = document.getElementById("here");
+  function distance(from, at) { // metres, in a straight line
+    var r = Math.PI / 180, a = Math.pow(Math.sin((at[0] - from.lat) * r / 2), 2) +
+      Math.cos(at[0] * r) * Math.cos(from.lat * r) * Math.pow(Math.sin((at[1] - from.lon) * r / 2), 2);
+    return 12742000 * Math.asin(Math.sqrt(a));
+  }
+  function onFoot(m) { return Math.max(1, Math.round(m * STREETS / METRES_PER_MIN)); }
+
+  function renderGo(parts) {
+    var go = document.getElementById("go"), day = parts[0], many = parts.length > 1, here = state.here;
+    locate.textContent = here ? "Forget where I am" : "Start from where I am";
+    if (day.route.length < 2) { go.innerHTML = ""; hereSays.innerHTML = ""; locate.hidden = true; return; }
+    locate.hidden = false;
+    var whole = mapsUrl(day.route.concat("union")), button = link(whole, many ? "Walk the day in Google Maps" : "Walk it in Google Maps", "btn");
+    if (!here) { go.innerHTML = button; return; }
+
+    var home = distance(here, STOPS.union.at), near = null, best = Infinity;
+    day.route.forEach(function (id) { var d = distance(here, STOPS[id].at); if (d < best) { best = d; near = id; } });
+    var rough = here.acc > 1500 ? "Your location is rough, but it looks like you're " : "You're ";
+    if (home > 80000) {
+      hereSays.textContent = rough + "not in " + CITIES[cityAt.value] + " yet. The day starts at Union Station.";
+      go.innerHTML = link(mapsUrl(["union"], here, ""), "See the way to Union", "btn");
+    } else if (best > WALKABLE) {
+      hereSays.textContent = rough + "about " + Math.round(home / 1000) + " km from Union Station, where the day starts.";
+      go.innerHTML = link(mapsUrl(["union"], here, "transit"), "Take transit to Union", "btn");
+    } else if (near === "union") {
+      hereSays.textContent = best < 120 ? rough + "at Union Station. Off you go." : rough + "about " + onFoot(best) + " min on foot from Union Station, where the day starts.";
+      go.innerHTML = best < 120 ? button : link(mapsUrl(["union"], here), "Walk me to the start", "btn");
+    } else {
+      hereSays.innerHTML = rough + (best < 120 ? "at " : "about " + onFoot(best) + " min on foot from ") + STOPS[near].name + ", stop " + day.route.indexOf(near) + ". Join there, or " +
+        link(mapsUrl(["union"], here), "start at Union", "word") + ".";
+      // on from the nearest stop, in the day's order, to Union
+      go.innerHTML = link(mapsUrl(day.route.slice(day.route.indexOf(near)).concat("union"), here), "Join the day from here", "btn");
+    }
+  }
+
+  function noLuck(text) {
+    locate.removeAttribute("aria-busy");
+    locate.textContent = "Start from where I am";
+    hereSays.textContent = text;
+  }
+  locate.addEventListener("click", function () {
+    if (locate.getAttribute("aria-busy")) return;
+    if (state.here) { state.here = null; hereSays.textContent = ""; return render(); }
+    if (!navigator.geolocation) return noLuck("This browser can't share your location. You can still start at Union Station.");
+    locate.setAttribute("aria-busy", "true");
+    locate.textContent = "Finding you…";
+    hereSays.textContent = "";
+    navigator.geolocation.getCurrentPosition(function (p) {
+      locate.removeAttribute("aria-busy");
+      state.here = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy };
+      render();
+    }, function (err) {
+      noLuck(err.code === 1 ? "Your location is switched off for this site. Allow it in your browser's settings and try again, or start at Union Station."
+        : "We couldn't find you just now. Try again, or start at Union Station.");
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  });
+
   /* ---------- controls wiring ---------- */
-  document.getElementById("tripPills").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-trip]");
-    if (!b) return;
-    state.trip = b.dataset.trip;
+  hoursFor.addEventListener("change", function () {
+    state.hours = Number(this.value);
     limitStarts();
-    this.querySelectorAll("[data-trip]").forEach(function (p) { p.setAttribute("aria-pressed", p === b); });
     render();
   });
   document.getElementById("catChips").addEventListener("click", function (e) {
@@ -863,11 +1089,10 @@
     render();
   });
 
-  // From 11:00 the full day reaches Harbourfront Centre too late: its building closes at 7 pm.
-  // The start time is a word in the paragraph, so it is made here and moved into each new one.
+  // From 11:00 a day longer than five hours reaches Harbourfront Centre too late: its building closes at 7 pm.
   var lateStart = startAt.querySelector('option[value="660"]');
   function limitStarts() {
-    if (state.trip === "half") {
+    if (state.hours === 5) {
       startAt.appendChild(lateStart);
     } else {
       if (startAt.value === lateStart.value) startAt.value = "630";
@@ -883,6 +1108,20 @@
 
   limitStarts();
   render();
+  // A link to one stop: heyvisit.com/#ago. Pick a length of stay that has it on the way.
+  var wanted = location.hash.slice(1);
+  if (STOPS[wanted]) {
+    [12, 24, 9, 5].some(function (h) {
+      state.hours = h;
+      return plan().some(function (p) { return p.route.indexOf(wanted) >= 0; });
+    });
+    hoursFor.value = state.hours;
+    limitStarts();
+    cameFrom = "map";
+    if (!beside.matches) document.getElementById("board").scrollIntoView({ block: "start", behavior: "instant" });
+    visit(wanted);
+    cameFrom = "map";
+  }
   // The map measures its names, so place them again once the real font is in.
   document.fonts.ready.then(function () { if (document.activeElement === document.body) render(); });
 })();
