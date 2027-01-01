@@ -6,6 +6,19 @@
 <title>Toronto on foot: a walk for the hours you have | heyvisit</title>
 <script src="playlog.js" data-site="heyvisit.com"></script>
 <meta name="description" content="Say how long you have in Toronto, from 5 hours to 24, and get a day on foot: every stop in order, with opening hours, real walking times and directions from where you are.">
+<!-- The link preview. No og:url or canonical on purpose: some apps would swap a sent walk for the plain address. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="heyvisit">
+<meta property="og:title" content="Toronto on foot: a walk for the hours you have | heyvisit">
+<meta property="og:description" content="Say how long you have in Toronto, from 5 hours to 24, and get a day on foot: every stop in order, with opening hours, real walking times and directions from where you are.">
+<meta property="og:image" content="https://heyvisit.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="I'm in Toronto for 12 hours. Eat breakfast at St. Lawrence Market, then climb the staircase at the Art Gallery. Beside it, three blue and white street signs: Front St E, Dundas St W and Spadina Ave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Toronto on foot: a walk for the hours you have | heyvisit">
+<meta name="twitter:description" content="Say how long you have in Toronto, from 5 hours to 24, and get a day on foot: every stop in order, with opening hours, real walking times and directions from where you are.">
+<meta name="twitter:image" content="https://heyvisit.com/preview.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2272%22 rx=%2212%22 fill=%22white%22 stroke=%22%230b3fa8%22 stroke-width=%228%22/><rect x=%224%22 y=%2214%22 width=%2292%22 height=%2222%22 fill=%22%230b3fa8%22/><path d=%22M38 42v36M38 62q0-9 11-9t11 9v16%22 fill=%22none%22 stroke=%22%230b3fa8%22 stroke-width=%2210%22/></svg>">
 <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 </head>
@@ -51,6 +64,12 @@
   .asks p { font-size: 21px; line-height: 1.3; }
   .likes { padding-bottom: 14px; }
   .asks button { padding: 5px 0; }
+  .asks .send { padding-bottom: 14px; margin-top: -8px; }
+  .send[hidden], .asks .sent:empty, .moved:empty { display: none; }
+  .asks .sent { font-size: 18px; padding-bottom: 14px; margin-top: -8px; overflow-wrap: anywhere; }
+  .moved { font-size: 17px; line-height: 1.35; margin-top: 20px; }
+  .moved + .para { margin-top: 10px; }
+  .moved:empty + .para { margin-top: 24px; }
   .asks button[aria-pressed="false"] { text-decoration: none; opacity: .72; }
   .likes button[aria-pressed="false"] { text-decoration: line-through; text-decoration-color: currentColor; text-decoration-thickness: 1.5px; }
   .bar {
@@ -180,6 +199,10 @@
     .go, .btn.locate { flex: 1 1 auto; width: auto; margin: 0; }
     .bar .btn { min-height: 48px; padding: 7px 13px 5px; font-size: 17px; white-space: nowrap; }
     .asks p { font-size: 19px; }
+    .asks .likes, .asks .send:not([hidden]) { display: inline; line-height: 1.65; } /* one run of text, so the day keeps its room */
+    .asks .sent { font-size: 17px; margin-top: 2px; }
+    .moved { padding-left: 6px; }
+    .moved:empty + .para { margin-top: 18px; }
     .bar { margin: 0 36px; padding: 14px 0 24px; }
     .walk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; padding: 0 28px; overflow: visible; }
     .walk::before { display: none; }
@@ -202,6 +225,7 @@
   <div class="left"><div class="stay-put">
     <section class="day">
       <h1 class="mark">heyvisit <small>Toronto, on foot</small></h1>
+      <p class="moved" id="moved"></p>
       <p class="para" id="para" aria-live="polite"></p>
       <div class="asks">
         <p class="likes" id="catChips" role="group" aria-label="Interests">I like
@@ -209,6 +233,8 @@
           <button class="word" data-cat="culture" aria-pressed="true">culture</button>,
           <button class="word" data-cat="shopping" aria-pressed="true">shopping</button> and
           <button class="word" data-cat="outdoors" aria-pressed="true">the outdoors</button>.</p>
+        <p class="send" id="sendLine"><button class="word" id="send">Send this walk</button> to a friend.</p>
+        <p class="sent" id="sent" role="status"></p>
       </div>
     </section>
     <div class="bar">
@@ -541,6 +567,20 @@
 
   var state = { hours: 12, day: null, wish: 570, start: 570, cats: { food: true, culture: true, shopping: true, outdoors: true }, sel: null, sheet: false, here: null };
 
+  // A walk someone sent: heyvisit.com/?on=2027-01-02&at=10:00&hours=9&like=food-culture
+  // Anything missing or misspelled keeps its usual value. With no "like", everything is on.
+  function iso(date) { return date.toISOString().slice(0, 10); }
+  var ASKED = (function () {
+    var q = new URLSearchParams(location.search), at = /^(\d{1,2}):(\d\d)$/.exec(q.get("at") || ""), hours = Number(q.get("hours"));
+    var date = new Date((q.get("on") || "") + "T12:00:00Z"), likes = (q.get("like") || "").split("-").filter(function (c) { return LIKES.hasOwnProperty(c); });
+    at = at && at[1] * 60 + Number(at[2]);
+    if ([570, 600, 630, 660].indexOf(at) >= 0) state.wish = state.start = at;
+    if ([5, 9, 12, 24].indexOf(hours) >= 0) state.hours = hours;
+    if (likes.length) Object.keys(state.cats).forEach(function (c) { state.cats[c] = likes.indexOf(c) >= 0; });
+    document.querySelectorAll("#catChips [data-cat]").forEach(function (b) { b.setAttribute("aria-pressed", state.cats[b.dataset.cat]); });
+    return { day: isNaN(date) ? "" : iso(date), date: date, start: state.start, hours: state.hours };
+  })();
+
   // The words you can change in the paragraph. They are made once and moved into each new paragraph.
   function picker(id, label, options, value) {
     var s = document.createElement("select");
@@ -552,7 +592,7 @@
     return s;
   }
   var cityAt = picker("city", "City", Object.keys(CITIES).map(function (c) { return [c, CITIES[c]]; }));
-  var hoursFor = picker("hours", "How long you have", [5, 9, 12, 24].map(function (h) { return [h, h + " hours"]; }), "12");
+  var hoursFor = picker("hours", "How long you have", [5, 9, 12, 24].map(function (h) { return [h, h + " hours"]; }), String(state.hours));
   // The week ahead, on Toronto's calendar. Once today's last start has gone, the week begins tomorrow. Dates are kept at noon UTC, clear of clock changes.
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var NOW; // minutes past midnight in Toronto when the page opened. It stays put, so a walk under way keeps its times.
@@ -561,14 +601,19 @@
     new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" })
       .formatToParts(new Date()).forEach(function (p) { now[p.type] = Number(p.value); });
     NOW = now.hour * 60 + now.minute;
-    for (var i = NOW <= 660 ? 0 : 1; week.length < 7; i++) {
-      var date = new Date(Date.UTC(now.year, now.month - 1, now.day + i, 12));
-      week.push({ date: date, says: i === 0 ? "today" : i === 1 ? "tomorrow" : "on " + DAYS[date.getUTCDay()] });
+    var today = Date.UTC(now.year, now.month - 1, now.day, 12), first = NOW <= 660 ? 0 : 1;
+    // a walk that was sent keeps its day until it's over or changed, even after its start has gone
+    var ahead = ASKED.day ? Math.round((ASKED.date - today) / 864e5) : 1;
+    if (ahead <= 0 && NOW - ahead * 1440 < ASKED.start + ASKED.hours * 60) first = Math.min(first, ahead);
+    for (var i = first; week.length < 7; i++) {
+      var date = new Date(today + i * 864e5);
+      week.push({ date: date, ahead: i, says: i === 0 ? "today" : i === 1 ? "tomorrow" : "on " + DAYS[date.getUTCDay()] });
     }
     return week;
   })();
   var dayAt = picker("dayAt", "Day", WEEKDATES.map(function (d) { return [d.date.getUTCDay(), d.says]; }));
-  state.day = WEEKDATES[0];
+  state.day = WEEKDATES.filter(function (d) { return iso(d.date) === ASKED.day; })[0] || WEEKDATES[0];
+  dayAt.selectedIndex = WEEKDATES.indexOf(state.day);
   var startAt = picker("startAt", "Start time", []);
 
   var svg = document.getElementById("map");
@@ -999,8 +1044,10 @@
     if (back) back.focus({ preventScroll: true });
   }
   // The open stop is in the address, so a link can point to it: heyvisit.com/#ago
+  // Once a word has been changed the whole walk is there too, so a reload brings the same one back.
+  var changed = false;
   function remember(id) {
-    try { history.replaceState(null, "", id ? "#" + id : location.pathname + location.search); } catch (e) { /* the page works without it */ }
+    try { history.replaceState(null, "", location.pathname + (changed ? walkQuery() : location.search) + (id ? "#" + id : "")); } catch (e) { /* the page works without it */ }
   }
   beside.addEventListener("change", function () { state.sheet = false; render(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && state.sheet) closeSheet(); });
@@ -1278,19 +1325,48 @@
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   });
 
+  /* ---------- sending the walk ---------- */
+  var sendLine = document.getElementById("sendLine"), sent = document.getElementById("sent"), moved = document.getElementById("moved");
+  function walkQuery() {
+    var likes = liked();
+    return "?on=" + iso(state.day.date) + "&at=" + fmt(state.start) + "&hours=" + state.hours + (likes.length && likes.length < 4 ? "&like=" + likes.join("-") : "");
+  }
+  function longDate(date) { return date.toLocaleDateString("en-CA", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" }); }
+  document.getElementById("send").addEventListener("click", function () {
+    var url = "https://heyvisit.com/" + walkQuery();
+    function show() { sent.textContent = "Copy this link: " + url; }
+    function copy() {
+      if (!navigator.clipboard) return show();
+      navigator.clipboard.writeText(url).then(function () { sent.textContent = "Link copied. It opens this exact walk."; }, show);
+    }
+    sent.textContent = "";
+    // phones have a share menu worth using; on a computer a copied link is quicker
+    if (!navigator.share || !window.matchMedia("(pointer: coarse)").matches) return copy();
+    navigator.share({ title: document.title, url: url,
+      text: "Toronto on foot, " + longDate(state.day.date) + ". Meet at Union Station at " + clock(state.start) + "." })
+      .catch(function (e) { if (e.name !== "AbortError") copy(); });
+  });
+  // After any change of plan: what was said about the old one goes, and the address follows.
+  function replan(newStarts) {
+    changed = true;
+    if (newStarts) limitStarts();
+    sent.textContent = moved.textContent = "";
+    sendLine.hidden = !liked().length;
+    render();
+    remember(state.sel);
+  }
+
   /* ---------- controls wiring ---------- */
   hoursFor.addEventListener("change", function () {
     state.hours = Number(this.value);
-    limitStarts();
-    render();
+    replan(true);
   });
   document.getElementById("catChips").addEventListener("click", function (e) {
     var b = e.target.closest("[data-cat]");
     if (!b) return;
     state.cats[b.dataset.cat] = !state.cats[b.dataset.cat];
     b.setAttribute("aria-pressed", state.cats[b.dataset.cat]);
-    limitStarts();
-    render();
+    replan(true);
   });
 
   // Offer only the start times that find every door open. A day longer than five hours can't start at 11:00,
@@ -1299,7 +1375,7 @@
     var was = [state.day, state.start];
     state.day = day;
     var fits = [570, 600, 630, 660].filter(function (t) {
-      if (t === 660 && state.hours !== 5 || t === 570 && weekday() === 0 || day.says === "today" && t < NOW) return false;
+      if (t === 660 && state.hours !== 5 || t === 570 && weekday() === 0 || day.says === "today" && t < NOW && !(!changed && iso(day.date) === ASKED.day && t === ASKED.start)) return false;
       state.start = t;
       return allOpen(plan());
     });
@@ -1308,11 +1384,12 @@
     return fits;
   }
   function limitStarts() {
-    if (WEEKDATES[0].says === "today") { // too late today for a trip this long? Then it's tomorrow
-      var gone = !startsFor(WEEKDATES[0]).length;
-      dayAt.options[0].disabled = gone;
-      if (gone && state.day === WEEKDATES[0]) { state.day = WEEKDATES[1]; dayAt.selectedIndex = 1; }
-    }
+    WEEKDATES.forEach(function (d, i) {
+      if (d.ahead > 0) return; // too late today for a trip this long? Then it's tomorrow
+      var gone = d.ahead < 0 ? changed : !startsFor(d).length; // yesterday is only there for a sent walk that is still going
+      dayAt.options[i].disabled = gone;
+      if (gone && state.day === d) { state.day = WEEKDATES[i + 1]; dayAt.selectedIndex = i + 1; }
+    });
     var fits = startsFor(state.day);
     state.start = fits.filter(function (t) { return t >= state.wish; })[0] || fits[fits.length - 1];
     startAt.innerHTML = fits.map(function (t) { return '<option value="' + t + '">' + fmt(t) + "</option>"; }).join("");
@@ -1321,20 +1398,20 @@
 
   dayAt.addEventListener("change", function () {
     state.day = WEEKDATES[this.selectedIndex];
-    limitStarts();
-    render();
+    replan(true);
   });
   startAt.addEventListener("change", function () {
     state.start = state.wish = Number(this.value);
-    render();
+    replan();
   });
 
   limitStarts();
+  if (ASKED.day && iso(state.day.date) !== ASKED.day) moved.textContent = "This walk was planned for " + longDate(ASKED.date) + ". Here it is for " + state.day.says.replace("on ", "") + ".";
   render();
-  // A link to one stop: heyvisit.com/#ago. Pick a length of stay that has it on the way.
+  // A link to one stop: heyvisit.com/#ago. Pick a length of stay that has it on the way, unless the link says how long.
   var wanted = location.hash.slice(1);
   if (STOPS[wanted]) {
-    [12, 24, 9, 5].some(function (h) {
+    [new URLSearchParams(location.search).has("hours") ? state.hours : 12, 12, 24, 9, 5].some(function (h) {
       state.hours = h;
       return plan().some(function (p) { return p.route.indexOf(wanted) >= 0; });
     });
